@@ -30,6 +30,15 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen
+        name="hjem"
+        options={{
+          title: "Hjem",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={26} name="house.fill" color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="index"
         options={{
           title: "Samling",

@@ -38,3 +38,4 @@
 - [ ] Add "Velkomst" button in game tabs to return to welcome
 - [x] Update welcome text to match voice recording
 - [x] Integrate voice recording into welcome screen
+- [x] Add "Hjem" (Home) tab to navigation with welcome screen
