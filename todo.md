@@ -19,3 +19,5 @@
 - [x] Ensure AsyncStorage works on web
 - [x] Add new "Medico" medical waste TrashMon (image, data, type)
 - [x] Add "medical" trash type to game store
+- [x] Create welcome/onboarding screen with logo and message for ages 7-13
+- [x] Integrate welcome screen into app navigation

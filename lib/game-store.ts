@@ -25,6 +25,7 @@ export interface PlayerProfile {
   totalTrashCollected: number;
   collection: TrashMon[];
   badges: string[];
+  hasSeenWelcome?: boolean;
 }
 
 export interface GameState {
@@ -142,6 +143,7 @@ export function getDefaultPlayer(): PlayerProfile {
     totalTrashCollected: 0,
     collection: [],
     badges: [],
+    hasSeenWelcome: false,
   };
 }
 
@@ -244,6 +246,7 @@ export interface GameContextType {
   isLoaded: boolean;
   catchMonster: () => Promise<TrashMon>;
   refreshPlayer: () => Promise<void>;
+  markWelcomeAsSeen: () => Promise<void>;
 }
 
 export const GameContext = createContext<GameContextType | null>(null);

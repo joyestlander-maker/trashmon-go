@@ -27,6 +27,14 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setPlayer(p);
   }, []);
 
+  const markWelcomeAsSeen = useCallback(async () => {
+    const updatedPlayer = { ...player, hasSeenWelcome: true };
+    await saveGameState(updatedPlayer);
+    setPlayer(updatedPlayer);
+  }, [player]);
+
+
+
   const catchMonster = useCallback(async (): Promise<TrashMon> => {
     const template = rollRandomMonster();
     const newMonster: TrashMon = {
@@ -54,7 +62,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   }, [player]);
 
   return (
-    <GameContext.Provider value={{ player, isLoaded, catchMonster, refreshPlayer }}>
+    <GameContext.Provider value={{ player, isLoaded, catchMonster, refreshPlayer, markWelcomeAsSeen }}>
       {children}
     </GameContext.Provider>
   );
