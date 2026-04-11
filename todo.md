@@ -33,3 +33,6 @@
 - [x] Build upload screen with image picker and monster creation
 - [x] Add UGC tab to navigation
 - [x] Add milestone notifications and unlock celebrations
+- [x] Remove text-to-speech from welcome screen
+- [x] Make welcome screen appear every time app opens (not just first time)
+- [ ] Add "Velkomst" button in game tabs to return to welcome
