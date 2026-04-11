@@ -6,7 +6,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useGame } from "@/lib/game-store";
 import { useRef, useEffect, useState } from "react";
 import * as Haptics from "expo-haptics";
-
+import { useAudioPlayer } from "expo-audio";
 import { Platform } from "react-native";
 
 export default function WelcomeScreen() {
@@ -15,9 +15,10 @@ export default function WelcomeScreen() {
   const { markWelcomeAsSeen } = useGame();
   const scaleAnim = useRef(new Animated.Value(0.8)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
+  const player = useAudioPlayer(require("@/assets/audio/welcome.mp3"));
+  const [isPlaying, setIsPlaying] = useState(false);
 
-
-  const welcomeText = "Velkommen, TrashMon Trainer! Verden er fuld af skrald, men det er ikke noget dårligt – det er fuldt af magiske monstre, der venter på at blive fanget! Din mission: Scan stykker skrald i den virkelige verden, fang TrashMons, og hjælp med at gøre planeten renere.";
+  const welcomeText = "Velkommen, TrashMon Trainer! Verden er fuld af skrald, men det er ikke nødvendigvis noget dårligt. Den er også fuld af magiske monstre, der venter på at blive fanget. Din mission? Scan de stykker skrald, som du finder i naturen, fang TrashMons og hjælp med at gøre planeten renere.";
 
   // Entrance animation
   useEffect(() => {
@@ -41,6 +42,21 @@ export default function WelcomeScreen() {
     }
     await markWelcomeAsSeen();
     router.replace("/(tabs)");
+  };
+
+  const handlePlayAudio = () => {
+    if (isPlaying) {
+      player.pause();
+      setIsPlaying(false);
+    } else {
+      player.play();
+      setIsPlaying(true);
+    }
+  };
+
+  // Track playing state manually
+  const handlePlayPress = () => {
+    handlePlayAudio();
   };
 
 
@@ -77,17 +93,23 @@ export default function WelcomeScreen() {
           </Text>
 
           {/* Welcome Message */}
-          <View style={[styles.messageCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.messageTitle, { color: colors.foreground }]}>
-              Velkommen, TrashMon Trainer! 🎮
+          <Pressable
+            onPress={handlePlayAudio}
+            style={[styles.messageCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          >
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <Text style={[styles.messageTitle, { color: colors.foreground }]}>
+                Velkommen, TrashMon Trainer! 🎮
+              </Text>
+              <Text style={{ fontSize: 20 }}>{isPlaying ? '⏸️' : '🔊'}</Text>
+            </View>
+            <Text style={[styles.messageText, { color: colors.foreground }]}>
+              Verden er fuld af skrald, men det er ikke nødvendigvis noget dårligt. Den er også fuld af magiske monstre, der venter på at blive fanget.
             </Text>
             <Text style={[styles.messageText, { color: colors.foreground }]}>
-              Verden er fuld af skrald, men det er ikke noget dårligt – det er fuldt af magiske monstre, der venter på at blive fanget!
+              Din mission? Scan de stykker skrald, som du finder i naturen, fang TrashMons og hjælp med at gøre planeten renere. 🌍♻️
             </Text>
-            <Text style={[styles.messageText, { color: colors.foreground }]}>
-              Din mission: Scan stykker skrald i den virkelige verden, fang TrashMons, og hjælp med at gøre planeten renere. 🌍♻️
-            </Text>
-          </View>
+          </Pressable>
 
           {/* Features */}
           <View style={styles.featuresContainer}>

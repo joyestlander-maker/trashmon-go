@@ -36,3 +36,5 @@
 - [x] Remove text-to-speech from welcome screen
 - [x] Make welcome screen appear every time app opens (not just first time)
 - [ ] Add "Velkomst" button in game tabs to return to welcome
+- [x] Update welcome text to match voice recording
+- [x] Integrate voice recording into welcome screen
