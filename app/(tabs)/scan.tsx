@@ -1,4 +1,4 @@
-import { View, Text, Pressable, StyleSheet, Animated, Platform, ActivityIndicator, Image } from "react-native";
+import { View, Text, Pressable, StyleSheet, Animated, Platform, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useState, useRef, useEffect } from "react";
 import { CameraView, useCameraPermissions } from "expo-camera";
@@ -9,7 +9,7 @@ import { type TrashType } from "@/lib/game-store";
 import { trpc } from "@/lib/trpc";
 import * as Haptics from "expo-haptics";
 
-type ScanState = "idle" | "camera" | "detecting" | "catching" | "upload";
+type ScanState = "idle" | "camera" | "detecting" | "catching";
 
 export default function ScanScreen() {
   const router = useRouter();
@@ -19,9 +19,7 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [permissionError, setPermissionError] = useState<string | null>(null);
   const [detectedType, setDetectedType] = useState<TrashType | null>(null);
-  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const cameraRef = useRef<CameraView>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const scanLineAnim = useRef(new Animated.Value(0)).current;
   
   // Trash detection mutation
@@ -32,19 +30,18 @@ export default function ScanScreen() {
     const initCamera = async () => {
       if (!permission) return;
       
-      // On web, skip camera initialization and go to upload mode
-      if (Platform.OS === "web") {
-        setScanState("upload");
-        return;
-      }
-
-      // On native, request permission
       if (!permission.granted) {
-        const result = await requestPermission();
-        if (result.granted) {
+        // On web, camera permission is handled differently
+        if (Platform.OS === "web") {
           setScanState("camera");
         } else {
-          setPermissionError("Kamera-tilladelse påkrævet");
+          // On native, request permission
+          const result = await requestPermission();
+          if (result.granted) {
+            setScanState("camera");
+          } else {
+            setPermissionError("Kamera-tilladelse påkrævet");
+          }
         }
       } else {
         setScanState("camera");
@@ -93,21 +90,9 @@ export default function ScanScreen() {
         skipProcessing: false,
       });
 
-      await processImage(photo.uri);
-    } catch (error) {
-      console.error("Failed to capture:", error);
-      if (Platform.OS !== "web") {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      }
-      setScanState("camera");
-    }
-  };
-
-  const processImage = async (imageUri: string) => {
-    try {
       // Detect trash type using AI
       const detection = await detectTrashMutation.mutateAsync({
-        imageUrl: imageUri,
+        imageUrl: photo.uri,
       });
 
       // Map detected type to game trash type
@@ -134,36 +119,16 @@ export default function ScanScreen() {
 
       // Reset after navigation
       setTimeout(() => {
-        setScanState(Platform.OS === "web" ? "upload" : "camera");
+        setScanState("camera");
         setDetectedType(null);
-        setUploadedImage(null);
       }, 500);
     } catch (error) {
       console.error("Failed to detect or catch:", error);
       if (Platform.OS !== "web") {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       }
-      setScanState(Platform.OS === "web" ? "upload" : "camera");
+      setScanState("camera");
     }
-  };
-
-  const handleFileUpload = async (event: any) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    }
-
-    // Create a data URL from the file
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const dataUrl = e.target?.result as string;
-      setUploadedImage(dataUrl);
-      setScanState("detecting");
-      await processImage(dataUrl);
-    };
-    reader.readAsDataURL(file);
   };
 
   const scanLineTranslate = scanLineAnim.interpolate({
@@ -177,7 +142,7 @@ export default function ScanScreen() {
       <ScreenContainer>
         <View style={styles.container}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={[styles.title, { color: colors.foreground }]}>Indlæser...</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>Indlæser kamera...</Text>
         </View>
       </ScreenContainer>
     );
@@ -215,82 +180,6 @@ export default function ScanScreen() {
     );
   }
 
-  // Web upload mode
-  if (scanState === "upload" || (Platform.OS === "web" && (scanState as any) !== "detecting" && (scanState as any) !== "catching")) {
-    return (
-      <ScreenContainer edges={["top", "bottom", "left", "right"]}>
-        <View style={styles.uploadContainer}>
-          <View style={styles.uploadContent}>
-            <Text style={[styles.uploadTitle, { color: colors.foreground }]}>📸 Upload skrald billede</Text>
-            <Text style={[styles.uploadSubtitle, { color: colors.muted }]}>
-              Tag et billede af skraldet eller upload fra galleriet
-            </Text>
-
-            {uploadedImage && (
-              <View style={styles.previewContainer}>
-                <Image
-                  source={{ uri: uploadedImage }}
-                  style={styles.previewImage}
-                />
-              </View>
-            )}
-
-            <Pressable
-              onPress={() => fileInputRef.current?.click()}
-              disabled={scanState === "detecting" || scanState === "catching"}
-              style={({ pressed }) => [
-                styles.uploadButton,
-                {
-                  backgroundColor: colors.primary,
-                  opacity: scanState === "detecting" || scanState === "catching" ? 0.5 : pressed ? 0.8 : 1,
-                },
-              ]}
-            >
-              <Text style={styles.uploadButtonText}>
-                {scanState === "detecting" ? "Analyserer..." : scanState === "catching" ? "Fanger..." : "Vælg billede"}
-              </Text>
-            </Pressable>
-
-            {scanState === "detecting" && (
-              <>
-                <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 16 }} />
-                <Text style={[styles.statusText, { color: colors.foreground }]}>
-                  Analyserer skrald...
-                </Text>
-                {detectedType && (
-                  <Text style={[styles.detectionText, { color: colors.muted }]}>
-                    Fundet: {detectedType}
-                  </Text>
-                )}
-              </>
-            )}
-
-            {scanState === "catching" && (
-              <>
-                <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 16 }} />
-                <Text style={[styles.statusText, { color: colors.foreground }]}>
-                  Fanger TrashMon...
-                </Text>
-              </>
-            )}
-          </View>
-
-          {/* Hidden file input */}
-          {Platform.OS === "web" && (
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileUpload}
-              style={{ display: "none" }}
-            />
-          )}
-        </View>
-      </ScreenContainer>
-    );
-  }
-
-  // Native camera mode
   return (
     <ScreenContainer edges={["top", "bottom", "left", "right"]}>
       <View style={styles.cameraContainer}>
@@ -413,60 +302,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
   },
-  uploadContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 16,
-  },
-  uploadContent: {
-    width: "100%",
-    maxWidth: 400,
-    alignItems: "center",
-    gap: 20,
-  },
-  uploadTitle: {
-    fontSize: 24,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-  uploadSubtitle: {
-    fontSize: 14,
-    textAlign: "center",
-  },
-  previewContainer: {
-    width: "100%",
-    height: 300,
-    borderRadius: 12,
-    overflow: "hidden",
-    backgroundColor: "#f0f0f0",
-  },
-  previewImage: {
-    width: "100%",
-    height: "100%",
-    resizeMode: "cover",
-  },
-  uploadButton: {
-    width: "100%",
-    paddingVertical: 14,
-    borderRadius: 24,
-    alignItems: "center",
-    marginTop: 8,
-  },
-  uploadButtonText: {
-    color: "#FFF",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-  statusText: {
-    fontSize: 14,
-    fontWeight: "500",
-    textAlign: "center",
-  },
-  detectionText: {
-    fontSize: 12,
-    textAlign: "center",
-  },
   cameraContainer: {
     flex: 1,
   },
@@ -550,6 +385,15 @@ const styles = StyleSheet.create({
   statusContainer: {
     alignItems: "center",
     gap: 8,
+  },
+  statusText: {
+    fontSize: 14,
+    fontWeight: "500",
+    textAlign: "center",
+  },
+  detectionText: {
+    fontSize: 12,
+    textAlign: "center",
   },
   captureButtonContainer: {
     alignItems: "center",
