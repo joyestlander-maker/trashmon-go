@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   GameContext,
   type PlayerProfile,
@@ -37,8 +37,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setPlayer(updatedPlayer);
   }, [player]);
 
-
-
   const catchMonster = useCallback(async (trashType?: TrashType): Promise<TrashMon> => {
     const template = trashType ? getMonsterByTrashType(trashType) : rollRandomMonster();
     const newMonster: TrashMon = {
@@ -58,6 +56,16 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     const newBadges = checkBadges(updatedPlayer);
     updatedPlayer.badges = [...updatedPlayer.badges, ...newBadges];
+
+    // Check for UGC unlock
+    const milestones = [10, 50, 100, 250, 500];
+    for (const milestone of milestones) {
+      if (updatedPlayer.totalTrashCollected === milestone && !updatedPlayer.ugcUnlocked) {
+        updatedPlayer.ugcUnlocked = true;
+        updatedPlayer.ugcMilestoneReached = milestone;
+        break;
+      }
+    }
 
     await saveGameState(updatedPlayer);
     setPlayer(updatedPlayer);
@@ -88,8 +96,43 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return reward;
   }, [player]);
 
+  const checkUGCUnlock = useCallback(async (): Promise<boolean> => {
+    return player.ugcUnlocked;
+  }, [player]);
+
+  const uploadCustomMonster = useCallback(async (monsterData: Omit<TrashMon, "id" | "caughtAt">): Promise<TrashMon> => {
+    if (!player.ugcUnlocked) {
+      throw new Error("UGC not unlocked yet");
+    }
+
+    const newMonster: TrashMon = {
+      ...monsterData,
+      id: `ugc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      caughtAt: new Date().toISOString(),
+    };
+
+    const updatedPlayer = { ...player };
+    updatedPlayer.userGeneratedMonsters = [...updatedPlayer.userGeneratedMonsters, newMonster];
+
+    await saveGameState(updatedPlayer);
+    setPlayer(updatedPlayer);
+
+    return newMonster;
+  }, [player]);
+
   return (
-    <GameContext.Provider value={{ player, isLoaded, catchMonster, tradeInMonster, refreshPlayer, markWelcomeAsSeen }}>
+    <GameContext.Provider
+      value={{
+        player,
+        isLoaded,
+        catchMonster,
+        tradeInMonster,
+        refreshPlayer,
+        markWelcomeAsSeen,
+        uploadCustomMonster,
+        checkUGCUnlock,
+      }}
+    >
       {children}
     </GameContext.Provider>
   );

@@ -29,3 +29,7 @@
 - [x] Add trade-in tab to navigation
 - [x] Integrate trade-in into app
 - [x] Add text-to-speech to welcome message on start screen
+- [x] Add UGC unlock logic and milestones (10, 50, 100+ trash items)
+- [x] Build upload screen with image picker and monster creation
+- [x] Add UGC tab to navigation
+- [x] Add milestone notifications and unlock celebrations

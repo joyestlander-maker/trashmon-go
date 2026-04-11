@@ -27,6 +27,9 @@ export interface PlayerProfile {
   badges: string[];
   coins: number; // Currency earned from trade-ins
   hasSeenWelcome?: boolean;
+  ugcUnlocked: boolean; // Can user upload custom TrashMons?
+  ugcMilestoneReached: number; // Highest milestone reached (10, 50, 100, etc.)
+  userGeneratedMonsters: TrashMon[]; // Custom TrashMons uploaded by player
 }
 
 export interface GameState {
@@ -146,6 +149,9 @@ export function getDefaultPlayer(): PlayerProfile {
     badges: [],
     coins: 0,
     hasSeenWelcome: false,
+    ugcUnlocked: false,
+    ugcMilestoneReached: 0,
+    userGeneratedMonsters: [],
   };
 }
 
@@ -332,6 +338,8 @@ export interface GameContextType {
   tradeInMonster: (monsterId: string) => Promise<TradeInReward>;
   refreshPlayer: () => Promise<void>;
   markWelcomeAsSeen: () => Promise<void>;
+  uploadCustomMonster: (monster: Omit<TrashMon, "id" | "caughtAt">) => Promise<TrashMon>;
+  checkUGCUnlock: () => Promise<boolean>;
 }
 
 export const GameContext = createContext<GameContextType | null>(null);
