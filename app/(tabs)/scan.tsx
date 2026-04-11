@@ -1,4 +1,4 @@
-import { View, Text, Pressable, StyleSheet, Animated, Platform, ScrollView, ActivityIndicator } from "react-native";
+import { View, Text, Pressable, StyleSheet, Animated, Platform, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useState, useRef, useEffect } from "react";
 import { CameraView, useCameraPermissions } from "expo-camera";
@@ -9,20 +9,47 @@ import { type TrashType } from "@/lib/game-store";
 import { trpc } from "@/lib/trpc";
 import * as Haptics from "expo-haptics";
 
-type ScanState = "camera" | "detecting" | "catching";
+type ScanState = "idle" | "camera" | "detecting" | "catching";
 
 export default function ScanScreen() {
   const router = useRouter();
   const { catchMonster } = useGame();
   const colors = useColors();
-  const [scanState, setScanState] = useState<ScanState>("camera");
+  const [scanState, setScanState] = useState<ScanState>("idle");
   const [permission, requestPermission] = useCameraPermissions();
+  const [permissionError, setPermissionError] = useState<string | null>(null);
   const [detectedType, setDetectedType] = useState<TrashType | null>(null);
   const cameraRef = useRef<CameraView>(null);
   const scanLineAnim = useRef(new Animated.Value(0)).current;
   
   // Trash detection mutation
   const detectTrashMutation = trpc.trash.detectType.useMutation();
+
+  // Initialize camera on mount
+  useEffect(() => {
+    const initCamera = async () => {
+      if (!permission) return;
+      
+      if (!permission.granted) {
+        // On web, camera permission is handled differently
+        if (Platform.OS === "web") {
+          setScanState("camera");
+        } else {
+          // On native, request permission
+          const result = await requestPermission();
+          if (result.granted) {
+            setScanState("camera");
+          } else {
+            setPermissionError("Kamera-tilladelse påkrævet");
+          }
+        }
+      } else {
+        setScanState("camera");
+      }
+    };
+
+    initCamera();
+  }, [permission, requestPermission]);
 
   // Scanning animation
   useEffect(() => {
@@ -109,28 +136,35 @@ export default function ScanScreen() {
     outputRange: [0, 240],
   });
 
-  // Camera permission not loaded yet
-  if (!permission) {
+  // Loading state
+  if (!permission || scanState === "idle") {
     return (
       <ScreenContainer>
         <View style={styles.container}>
-          <Text style={[styles.title, { color: colors.foreground }]}>Indlæser...</Text>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={[styles.title, { color: colors.foreground }]}>Indlæser kamera...</Text>
         </View>
       </ScreenContainer>
     );
   }
 
-  // Request permission if not granted
-  if (!permission.granted) {
+  // Permission error
+  if (permissionError) {
     return (
       <ScreenContainer>
         <View style={styles.container}>
           <Text style={[styles.title, { color: colors.foreground }]}>Kamera-tilladelse påkrævet</Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>
-            Vi har brug for adgang til dit kamera for at scanne skrald
+            {permissionError}
           </Text>
           <Pressable
-            onPress={requestPermission}
+            onPress={async () => {
+              const result = await requestPermission();
+              if (result.granted) {
+                setPermissionError(null);
+                setScanState("camera");
+              }
+            }}
             style={({ pressed }) => [
               styles.permissionButton,
               {

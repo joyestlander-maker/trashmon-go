@@ -46,3 +46,4 @@
 - [x] Implement AI-based trash type detection from camera image
 - [x] Remove manual trash type selector screen
 - [x] Update Scan flow to auto-detect material and catch monster
+- [x] Fix camera permission handling on web
