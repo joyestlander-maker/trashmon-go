@@ -205,6 +205,30 @@ export function rollRandomMonster(): Omit<TrashMon, "id" | "caughtAt"> {
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
+/**
+ * Get a specific monster based on trash type.
+ * Maps trash types to their signature monsters:
+ * - metal + glass → Rusty
+ * - paper → Glitter
+ * - medical (sharp/hazardous) → Medico
+ */
+export function getMonsterByTrashType(trashType: TrashType): Omit<TrashMon, "id" | "caughtAt"> {
+  const typeToMonster: Record<TrashType, string> = {
+    metal: "Rusty",
+    glass: "Rusty",
+    paper: "Glitter",
+    plastic: "Crunchy",
+    electronic: "Sparky",
+    organic: "Mossy",
+    mixed: "Glitter",
+    medical: "Medico",
+  };
+
+  const monsterName = typeToMonster[trashType];
+  const monster = MONSTER_DATABASE.find((m) => m.name === monsterName);
+  return monster || MONSTER_DATABASE[0];
+}
+
 export function checkBadges(player: PlayerProfile): string[] {
   const newBadges: string[] = [];
 
@@ -244,7 +268,7 @@ export const BADGE_INFO: Record<string, { name: string; description: string; ico
 export interface GameContextType {
   player: PlayerProfile;
   isLoaded: boolean;
-  catchMonster: () => Promise<TrashMon>;
+  catchMonster: (trashType?: TrashType) => Promise<TrashMon>;
   refreshPlayer: () => Promise<void>;
   markWelcomeAsSeen: () => Promise<void>;
 }

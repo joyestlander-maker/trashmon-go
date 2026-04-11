@@ -21,3 +21,6 @@
 - [x] Add "medical" trash type to game store
 - [x] Create welcome/onboarding screen with logo and message for ages 7-13
 - [x] Integrate welcome screen into app navigation
+- [x] Map trash types to specific monsters (metal/glass→Rusty, paper→Glitter, sharp→Medico)
+- [x] Add trash type selector to scan screen
+- [x] Update catchMonster logic to use selected trash type

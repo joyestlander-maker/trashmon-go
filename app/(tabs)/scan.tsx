@@ -1,25 +1,26 @@
-import { useState, useRef, useEffect } from "react";
-import { View, Text, Pressable, StyleSheet, Animated, Platform } from "react-native";
+import { View, Text, Pressable, StyleSheet, Animated, Platform, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
+import { useState, useRef, useEffect } from "react";
 import { ScreenContainer } from "@/components/screen-container";
 import { useGame } from "@/lib/game-store";
 import { useColors } from "@/hooks/use-colors";
+import { TYPE_CONFIG, type TrashType } from "@/lib/game-store";
 import * as Haptics from "expo-haptics";
 
-type ScanState = "ready" | "scanning" | "done";
+type ScanState = "select" | "scanning" | "done";
 
 export default function ScanScreen() {
   const router = useRouter();
   const { catchMonster } = useGame();
   const colors = useColors();
-  const [scanState, setScanState] = useState<ScanState>("ready");
+  const [scanState, setScanState] = useState<ScanState>("select");
+  const [selectedType, setSelectedType] = useState<TrashType | null>(null);
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const scanLineAnim = useRef(new Animated.Value(0)).current;
-  const rotateAnim = useRef(new Animated.Value(0)).current;
 
   // Pulse animation for the scan button
   useEffect(() => {
-    if (scanState === "ready") {
+    if (scanState === "select" && selectedType) {
       const pulse = Animated.loop(
         Animated.sequence([
           Animated.timing(pulseAnim, {
@@ -37,7 +38,7 @@ export default function ScanScreen() {
       pulse.start();
       return () => pulse.stop();
     }
-  }, [scanState, pulseAnim]);
+  }, [scanState, selectedType, pulseAnim]);
 
   // Scanning animation
   useEffect(() => {
@@ -56,24 +57,13 @@ export default function ScanScreen() {
           }),
         ])
       );
-      const rotate = Animated.loop(
-        Animated.timing(rotateAnim, {
-          toValue: 1,
-          duration: 2000,
-          useNativeDriver: true,
-        })
-      );
       scanLine.start();
-      rotate.start();
-      return () => {
-        scanLine.stop();
-        rotate.stop();
-      };
+      return () => scanLine.stop();
     }
-  }, [scanState, scanLineAnim, rotateAnim]);
+  }, [scanState, scanLineAnim]);
 
   const handleScan = async () => {
-    if (scanState !== "ready") return;
+    if (scanState !== "select" || !selectedType) return;
 
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -84,7 +74,7 @@ export default function ScanScreen() {
     // Simulate scanning delay
     setTimeout(async () => {
       try {
-        const monster = await catchMonster();
+        const monster = await catchMonster(selectedType);
         setScanState("done");
 
         if (Platform.OS !== "web") {
@@ -98,10 +88,13 @@ export default function ScanScreen() {
         } as any);
 
         // Reset after navigation
-        setTimeout(() => setScanState("ready"), 500);
+        setTimeout(() => {
+          setScanState("select");
+          setSelectedType(null);
+        }, 500);
       } catch (e) {
         console.error("Failed to catch monster:", e);
-        setScanState("ready");
+        setScanState("select");
       }
     }, 2500);
   };
@@ -111,115 +104,203 @@ export default function ScanScreen() {
     outputRange: [0, 240],
   });
 
-  const rotateInterpolate = rotateAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["0deg", "360deg"],
-  });
+  const trashTypes: TrashType[] = ["metal", "glass", "paper", "plastic", "electronic", "organic", "medical"];
 
   return (
     <ScreenContainer>
-      <View style={styles.container}>
-        {/* Viewfinder area */}
-        <View style={styles.viewfinderArea}>
-          <View style={[styles.viewfinder, { borderColor: colors.primary }]}>
-            {/* Corner brackets */}
-            <View style={[styles.corner, styles.topLeft, { borderColor: colors.primary }]} />
-            <View style={[styles.corner, styles.topRight, { borderColor: colors.primary }]} />
-            <View style={[styles.corner, styles.bottomLeft, { borderColor: colors.primary }]} />
-            <View style={[styles.corner, styles.bottomRight, { borderColor: colors.primary }]} />
+      <ScrollView contentContainerStyle={styles.container}>
+        {scanState === "select" && (
+          <>
+            <View style={styles.header}>
+              <Text style={[styles.title, { color: colors.foreground }]}>Hvad har du fundet?</Text>
+              <Text style={[styles.subtitle, { color: colors.muted }]}>
+                Vælg skraldtypen, så finder vi det rigtige TrashMon! 🎯
+              </Text>
+            </View>
 
-            {/* Simulated camera background */}
-            <View style={[styles.cameraSimulation, { backgroundColor: colors.surface }]}>
-              {scanState === "ready" && (
-                <View style={styles.readyContent}>
-                  <Text style={{ fontSize: 48 }}>📷</Text>
-                  <Text style={[styles.readyText, { color: colors.muted }]}>
-                    Peg kameraet mod et stykke skrald
-                  </Text>
-                </View>
-              )}
-
-              {scanState === "scanning" && (
-                <View style={styles.scanningContent}>
-                  <Animated.View
-                    style={[
-                      styles.scanLine,
+            <View style={styles.typeGrid}>
+              {trashTypes.map((type) => {
+                const config = TYPE_CONFIG[type];
+                const isSelected = selectedType === type;
+                return (
+                  <Pressable
+                    key={type}
+                    onPress={() => setSelectedType(type)}
+                    style={({ pressed }) => [
+                      styles.typeButton,
                       {
-                        backgroundColor: colors.primary,
-                        transform: [{ translateY: scanLineTranslate }],
+                        backgroundColor: isSelected ? config.color : colors.surface,
+                        borderColor: config.color,
+                        borderWidth: 2,
+                        opacity: pressed ? 0.7 : 1,
                       },
                     ]}
-                  />
-                  <Animated.Text
-                    style={[
-                      styles.scanIcon,
-                      { transform: [{ rotate: rotateInterpolate }] },
-                    ]}
                   >
-                    ♻️
-                  </Animated.Text>
-                  <Text style={[styles.scanningText, { color: colors.primary }]}>
-                    Scanner skrald...
-                  </Text>
-                </View>
-              )}
+                    <Text style={styles.typeEmoji}>{config.emoji}</Text>
+                    <Text
+                      style={[
+                        styles.typeLabel,
+                        {
+                          color: isSelected ? "#FFF" : colors.foreground,
+                          fontWeight: isSelected ? "bold" : "normal",
+                        },
+                      ]}
+                    >
+                      {config.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
-          </View>
-        </View>
 
-        {/* Bottom area */}
-        <View style={styles.bottomArea}>
-          <Text style={[styles.instruction, { color: colors.foreground }]}>
-            {scanState === "ready"
-              ? "Find noget skrald og tryk på knappen!"
-              : scanState === "scanning"
-              ? "Analyserer... Vent venligst!"
-              : "Fanget!"}
-          </Text>
+            {selectedType && (
+              <Animated.View
+                style={[
+                  styles.scanButtonContainer,
+                  {
+                    transform: [{ scale: pulseAnim }],
+                  },
+                ]}
+              >
+                <Pressable
+                  onPress={handleScan}
+                  style={({ pressed }) => [
+                    styles.scanButton,
+                    {
+                      backgroundColor: colors.primary,
+                      opacity: pressed ? 0.8 : 1,
+                    },
+                  ]}
+                >
+                  <Text style={styles.scanButtonEmoji}>📸</Text>
+                  <Text style={styles.scanButtonText}>Scan & Fang!</Text>
+                </Pressable>
+              </Animated.View>
+            )}
+          </>
+        )}
 
-          {/* Scan button */}
-          <Animated.View style={{ transform: [{ scale: scanState === "ready" ? pulseAnim : 1 }] }}>
-            <Pressable
-              onPress={handleScan}
-              style={({ pressed }) => [
-                styles.scanButton,
-                {
-                  backgroundColor: scanState === "scanning" ? colors.muted : colors.primary,
-                },
-                pressed && scanState === "ready" && { transform: [{ scale: 0.95 }] },
-              ]}
-              disabled={scanState !== "ready"}
-            >
-              <Text style={styles.scanButtonText}>
-                {scanState === "ready" ? "SCAN SKRALD" : scanState === "scanning" ? "SCANNER..." : "FANGET!"}
-              </Text>
-            </Pressable>
-          </Animated.View>
+        {scanState === "scanning" && (
+          <>
+            <View style={styles.scanningHeader}>
+              <Text style={[styles.scanningTitle, { color: colors.foreground }]}>Skanner...</Text>
+            </View>
 
-          <Text style={[styles.hint, { color: colors.muted }]}>
-            Tryk for at fange et TrashMon!
-          </Text>
-        </View>
-      </View>
+            <View style={styles.viewfinderArea}>
+              <View style={[styles.viewfinder, { borderColor: colors.primary }]}>
+                {/* Corner brackets */}
+                <View style={[styles.corner, styles.topLeft, { borderColor: colors.primary }]} />
+                <View style={[styles.corner, styles.topRight, { borderColor: colors.primary }]} />
+                <View style={[styles.corner, styles.bottomLeft, { borderColor: colors.primary }]} />
+                <View style={[styles.corner, styles.bottomRight, { borderColor: colors.primary }]} />
+
+                {/* Scan line animation */}
+                <Animated.View
+                  style={[
+                    styles.scanLine,
+                    {
+                      backgroundColor: colors.primary,
+                      transform: [{ translateY: scanLineTranslate }],
+                    },
+                  ]}
+                />
+              </View>
+            </View>
+
+            <Text style={[styles.scanningText, { color: colors.muted }]}>
+              Finder det perfekte TrashMon...
+            </Text>
+          </>
+        )}
+      </ScrollView>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    justifyContent: "space-between",
+    flexGrow: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 20,
+    gap: 24,
+  },
+  header: {
+    alignItems: "center",
+    gap: 8,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
+  },
+  subtitle: {
+    fontSize: 14,
+    textAlign: "center",
+  },
+  typeGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 12,
+  },
+  typeButton: {
+    width: "30%",
+    minHeight: 100,
+    borderRadius: 12,
+    padding: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+  },
+  typeEmoji: {
+    fontSize: 32,
+  },
+  typeLabel: {
+    fontSize: 12,
+    textAlign: "center",
+  },
+  scanButtonContainer: {
+    alignItems: "center",
+    marginTop: 20,
+  },
+  scanButton: {
+    paddingHorizontal: 32,
+    paddingVertical: 16,
+    borderRadius: 50,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  scanButtonEmoji: {
+    fontSize: 24,
+  },
+  scanButtonText: {
+    color: "#FFF",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  scanningHeader: {
+    alignItems: "center",
+    marginTop: 20,
+  },
+  scanningTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
   },
   viewfinderArea: {
-    flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    padding: 24,
+    marginVertical: 20,
   },
   viewfinder: {
     width: 280,
     height: 280,
-    borderRadius: 20,
+    borderWidth: 3,
+    borderRadius: 12,
     position: "relative",
     overflow: "hidden",
   },
@@ -228,104 +309,40 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderWidth: 3,
-    zIndex: 10,
   },
   topLeft: {
-    top: 0,
-    left: 0,
+    top: -3,
+    left: -3,
     borderRightWidth: 0,
     borderBottomWidth: 0,
-    borderTopLeftRadius: 20,
   },
   topRight: {
-    top: 0,
-    right: 0,
+    top: -3,
+    right: -3,
     borderLeftWidth: 0,
     borderBottomWidth: 0,
-    borderTopRightRadius: 20,
   },
   bottomLeft: {
-    bottom: 0,
-    left: 0,
+    bottom: -3,
+    left: -3,
     borderRightWidth: 0,
     borderTopWidth: 0,
-    borderBottomLeftRadius: 20,
   },
   bottomRight: {
-    bottom: 0,
-    right: 0,
+    bottom: -3,
+    right: -3,
     borderLeftWidth: 0,
     borderTopWidth: 0,
-    borderBottomRightRadius: 20,
-  },
-  cameraSimulation: {
-    flex: 1,
-    borderRadius: 16,
-    margin: 4,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-  },
-  readyContent: {
-    alignItems: "center",
-    gap: 12,
-  },
-  readyText: {
-    fontSize: 14,
-    textAlign: "center",
-    paddingHorizontal: 20,
-  },
-  scanningContent: {
-    flex: 1,
-    width: "100%",
-    alignItems: "center",
-    justifyContent: "center",
   },
   scanLine: {
     position: "absolute",
-    left: 0,
-    right: 0,
+    width: "100%",
     height: 3,
-    opacity: 0.6,
-  },
-  scanIcon: {
-    fontSize: 48,
+    top: 0,
   },
   scanningText: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginTop: 12,
-  },
-  bottomArea: {
-    alignItems: "center",
-    paddingBottom: 32,
-    paddingHorizontal: 24,
-    gap: 12,
-  },
-  instruction: {
-    fontSize: 16,
-    fontWeight: "600",
     textAlign: "center",
-  },
-  scanButton: {
-    width: 200,
-    height: 56,
-    borderRadius: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  scanButtonText: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  hint: {
-    fontSize: 12,
+    fontSize: 14,
+    marginTop: 20,
   },
 });

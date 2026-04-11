@@ -3,10 +3,12 @@ import {
   GameContext,
   type PlayerProfile,
   type TrashMon,
+  type TrashType,
   getDefaultPlayer,
   loadGameState,
   saveGameState,
   rollRandomMonster,
+  getMonsterByTrashType,
   calculateLevel,
   checkBadges,
 } from "./game-store";
@@ -35,8 +37,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
 
 
-  const catchMonster = useCallback(async (): Promise<TrashMon> => {
-    const template = rollRandomMonster();
+  const catchMonster = useCallback(async (trashType?: TrashType): Promise<TrashMon> => {
+    const template = trashType ? getMonsterByTrashType(trashType) : rollRandomMonster();
     const newMonster: TrashMon = {
       ...template,
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
