@@ -52,3 +52,5 @@
 - [x] Add continuous AI analysis of camera frames
 - [x] Show detection result when AI is confident
 - [x] Add catch button when trash type is detected
+- [ ] Fix camera not opening on web - use pure browser API, avoid expo-camera hooks on web
+- [x] Rewrite Scan screen as web-only: upload image, AI analysis, Fang/Genscan buttons
