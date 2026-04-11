@@ -13,3 +13,9 @@
 - [x] Build Profile/Impact screen with XP, level, badges, and stats
 - [x] Add press feedback and haptics
 - [x] Polish UI with child-friendly animations
+- [x] Optimize app for web/PWA usage on iOS and Android browsers
+- [x] Ensure haptics are guarded with Platform.OS checks
+- [x] Verify all screens render correctly on web
+- [x] Ensure AsyncStorage works on web
+- [x] Add new "Medico" medical waste TrashMon (image, data, type)
+- [x] Add "medical" trash type to game store

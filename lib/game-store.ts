@@ -3,7 +3,7 @@ import { createContext, useContext } from "react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "mixed";
+export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "mixed" | "medical";
 export type Rarity = "common" | "uncommon" | "rare" | "legendary";
 
 export interface TrashMon {
@@ -99,6 +99,14 @@ export const MONSTER_DATABASE: Omit<TrashMon, "id" | "caughtAt">[] = [
     imageKey: "titanox",
     xpValue: 100,
   },
+  {
+    name: "Medico",
+    type: "medical",
+    rarity: "rare",
+    description: "En farlig, men venlig monster lavet af hospitalsaffald! Medico bærer en sygeplejerske-hat med rødt kors og har sprøjte-øjne. Han sørger for, at medicinaffald aldrig ender i naturen!",
+    imageKey: "medico",
+    xpValue: 60,
+  },
 ];
 
 // ─── Rarity Config ───────────────────────────────────────────────────────────
@@ -118,6 +126,7 @@ export const TYPE_CONFIG: Record<TrashType, { label: string; emoji: string; colo
   organic: { label: "Organisk", emoji: "🌿", color: "#66BB6A" },
   electronic: { label: "Elektronik", emoji: "⚡", color: "#FFEE58" },
   mixed: { label: "Blandet", emoji: "🎨", color: "#CE93D8" },
+  medical: { label: "Medicin", emoji: "💊", color: "#E53935" },
 };
 
 // ─── Helper Functions ────────────────────────────────────────────────────────

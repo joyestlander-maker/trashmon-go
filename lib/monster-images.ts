@@ -5,6 +5,7 @@ import { ImageSourcePropType } from "react-native";
 const MONSTER_IMAGES: Record<string, ImageSourcePropType> = {
   rusty: require("@/assets/images/monsters/rusty.png"),
   glitter: require("@/assets/images/monsters/glitter.png"),
+  medico: require("@/assets/images/monsters/medico.png"),
 };
 
 // Placeholder colors for monsters that don't have real images yet
