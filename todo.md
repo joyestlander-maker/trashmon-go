@@ -24,3 +24,7 @@
 - [x] Map trash types to specific monsters (metal/glass→Rusty, paper→Glitter, sharp→Medico)
 - [x] Add trash type selector to scan screen
 - [x] Update catchMonster logic to use selected trash type
+- [x] Add trade-in logic and rewards system to game store
+- [x] Build trade-in screen with duplicate selection and reward preview
+- [x] Add trade-in tab to navigation
+- [x] Integrate trade-in into app

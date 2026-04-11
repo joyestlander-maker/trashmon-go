@@ -25,6 +25,7 @@ export interface PlayerProfile {
   totalTrashCollected: number;
   collection: TrashMon[];
   badges: string[];
+  coins: number; // Currency earned from trade-ins
   hasSeenWelcome?: boolean;
 }
 
@@ -143,6 +144,7 @@ export function getDefaultPlayer(): PlayerProfile {
     totalTrashCollected: 0,
     collection: [],
     badges: [],
+    coins: 0,
     hasSeenWelcome: false,
   };
 }
@@ -263,12 +265,71 @@ export const BADGE_INFO: Record<string, { name: string; description: string; ico
   rare_collector: { name: "Sjælden Samler", description: "Fandt et sjældent TrashMon!", icon: "💎" },
 };
 
+// ─── Trade-In System ────────────────────────────────────────────────────────
+
+export interface TradeInReward {
+  xpGain: number;
+  coinsGain: number;
+  description: string;
+}
+
+/**
+ * Get duplicates of a specific monster in the collection.
+ * Returns all copies after the first one.
+ */
+export function getDuplicates(collection: TrashMon[], monsterName: string): TrashMon[] {
+  const allOfType = collection.filter((m) => m.name === monsterName);
+  return allOfType.slice(1); // Return all except the first
+}
+
+/**
+ * Calculate trade-in rewards based on monster rarity and type.
+ * Rarer monsters give more rewards.
+ */
+export function calculateTradeInReward(monster: TrashMon): TradeInReward {
+  const rarityMultiplier: Record<Rarity, number> = {
+    common: 1,
+    uncommon: 1.5,
+    rare: 2.5,
+    legendary: 5,
+  };
+
+  const baseXp = 25;
+  const baseCoins = 10;
+  const multiplier = rarityMultiplier[monster.rarity];
+
+  return {
+    xpGain: Math.floor(baseXp * multiplier),
+    coinsGain: Math.floor(baseCoins * multiplier),
+    description: `Byttet ${monster.name} til korrekt ${TYPE_CONFIG[monster.type].label}-sortering!`,
+  };
+}
+
+/**
+ * Get all monsters that have duplicates in the collection.
+ */
+export function getTradeableMonsters(collection: TrashMon[]): TrashMon[] {
+  const seen = new Set<string>();
+  const tradeable: TrashMon[] = [];
+
+  for (const monster of collection) {
+    if (seen.has(monster.name)) {
+      tradeable.push(monster);
+    } else {
+      seen.add(monster.name);
+    }
+  }
+
+  return tradeable;
+}
+
 // ─── Context ─────────────────────────────────────────────────────────────────
 
 export interface GameContextType {
   player: PlayerProfile;
   isLoaded: boolean;
   catchMonster: (trashType?: TrashType) => Promise<TrashMon>;
+  tradeInMonster: (monsterId: string) => Promise<TradeInReward>;
   refreshPlayer: () => Promise<void>;
   markWelcomeAsSeen: () => Promise<void>;
 }

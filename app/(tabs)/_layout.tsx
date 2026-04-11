@@ -65,6 +65,15 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="trade"
+        options={{
+          title: "Bytte",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={26} name="arrow.2.squarepath" color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: "Profil",
