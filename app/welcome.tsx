@@ -4,8 +4,9 @@ import { useRouter } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { useGame } from "@/lib/game-store";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import * as Haptics from "expo-haptics";
+import * as Speech from "expo-speech";
 import { Platform } from "react-native";
 
 export default function WelcomeScreen() {
@@ -14,6 +15,9 @@ export default function WelcomeScreen() {
   const { markWelcomeAsSeen } = useGame();
   const scaleAnim = useRef(new Animated.Value(0.8)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  const welcomeText = "Velkommen, TrashMon Trainer! Verden er fuld af skrald, men det er ikke noget dårligt – det er fuldt af magiske monstre, der venter på at blive fanget! Din mission: Scan stykker skrald i den virkelige verden, fang TrashMons, og hjælp med at gøre planeten renere.";
 
   // Entrance animation
   useEffect(() => {
@@ -37,7 +41,27 @@ export default function WelcomeScreen() {
     }
     await markWelcomeAsSeen();
     router.replace("/(tabs)");
-  }
+  };
+
+  const handleSpeakWelcome = async () => {
+    if (isSpeaking) {
+      await Speech.stop();
+      setIsSpeaking(false);
+    } else {
+      setIsSpeaking(true);
+      try {
+        await Speech.speak(welcomeText, {
+          language: "da",
+          pitch: 1.0,
+          rate: 0.9,
+          onDone: () => setIsSpeaking(false),
+          onError: () => setIsSpeaking(false),
+        });
+      } catch (error) {
+        setIsSpeaking(false);
+      }
+    }
+  };
 
   return (
     <ScreenContainer edges={["top", "bottom", "left", "right"]} className="flex-1">
@@ -71,17 +95,29 @@ export default function WelcomeScreen() {
           </Text>
 
           {/* Welcome Message */}
-          <View style={[styles.messageCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.messageTitle, { color: colors.foreground }]}>
-              Velkommen, TrashMon Trainer! 🎮
-            </Text>
-            <Text style={[styles.messageText, { color: colors.foreground }]}>
-              Verden er fuld af skrald, men det er ikke noget dårligt – det er fuldt af magiske monstre, der venter på at blive fanget!
-            </Text>
-            <Text style={[styles.messageText, { color: colors.foreground }]}>
-              Din mission: Scan stykker skrald i den virkelige verden, fang TrashMons, og hjælp med at gøre planeten renere. 🌍♻️
-            </Text>
-          </View>
+          <Pressable
+            onPress={handleSpeakWelcome}
+            style={({ pressed }) => [
+              {
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}
+          >
+            <View style={[styles.messageCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Text style={[styles.messageTitle, { color: colors.foreground }]}>
+                Velkommen, TrashMon Trainer! 🎮
+              </Text>
+              <Text style={[styles.messageText, { color: colors.foreground }]}>
+                Verden er fuld af skrald, men det er ikke noget dårligt – det er fuldt af magiske monstre, der venter på at blive fanget!
+              </Text>
+              <Text style={[styles.messageText, { color: colors.foreground }]}>
+                Din mission: Scan stykker skrald i den virkelige verden, fang TrashMons, og hjælp med at gøre planeten renere. 🌍♻️
+              </Text>
+              <Text style={[styles.speakHint, { color: colors.primary }]}>
+                {isSpeaking ? "🔊 Lytter..." : "🔊 Tryk for at høre"}
+              </Text>
+            </View>
+          </Pressable>
 
           {/* Features */}
           <View style={styles.featuresContainer}>
@@ -195,6 +231,12 @@ const styles = StyleSheet.create({
   messageText: {
     fontSize: 15,
     lineHeight: 22,
+  },
+  speakHint: {
+    fontSize: 12,
+    fontWeight: "600",
+    marginTop: 8,
+    textAlign: "center",
   },
   featuresContainer: {
     width: "100%",

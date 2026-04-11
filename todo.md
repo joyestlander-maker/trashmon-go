@@ -28,3 +28,4 @@
 - [x] Build trade-in screen with duplicate selection and reward preview
 - [x] Add trade-in tab to navigation
 - [x] Integrate trade-in into app
+- [x] Add text-to-speech to welcome message on start screen
