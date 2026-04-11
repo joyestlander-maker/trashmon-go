@@ -1,0 +1,298 @@
+import { ScrollView, Text, View, StyleSheet } from "react-native";
+import { ScreenContainer } from "@/components/screen-container";
+import { useGame, BADGE_INFO, calculateLevel } from "@/lib/game-store";
+import { useColors } from "@/hooks/use-colors";
+import { Image } from "expo-image";
+
+export default function ProfileScreen() {
+  const { player, isLoaded } = useGame();
+  const colors = useColors();
+
+  if (!isLoaded) {
+    return (
+      <ScreenContainer className="flex-1 items-center justify-center">
+        <Text className="text-lg text-muted">Indlæser...</Text>
+      </ScreenContainer>
+    );
+  }
+
+  const levelInfo = calculateLevel(player.xp);
+  const xpProgress = levelInfo.xpToNextLevel > 0
+    ? levelInfo.xpInLevel / levelInfo.xpToNextLevel
+    : 0;
+
+  // Fun environmental impact calculations
+  const trashWeightKg = (player.totalTrashCollected * 0.15).toFixed(1);
+  const fishSaved = Math.floor(player.totalTrashCollected * 0.3);
+  const treesHelped = (player.totalTrashCollected * 0.01).toFixed(2);
+
+  return (
+    <ScreenContainer>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        {/* Avatar & Name */}
+        <View style={styles.avatarSection}>
+          <View style={[styles.avatarCircle, { backgroundColor: colors.primary }]}>
+            <Text style={styles.avatarEmoji}>🦸</Text>
+          </View>
+          <Text style={[styles.playerName, { color: colors.foreground }]}>
+            {player.name}
+          </Text>
+          <View style={[styles.levelPill, { backgroundColor: colors.primary + "20" }]}>
+            <Text style={[styles.levelPillText, { color: colors.primary }]}>
+              Level {player.level} Øko-Kriger
+            </Text>
+          </View>
+        </View>
+
+        {/* XP Progress */}
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.foreground }]}>Erfaring</Text>
+          <View style={[styles.xpBarOuter, { backgroundColor: colors.border }]}>
+            <View
+              style={[
+                styles.xpBarInner,
+                {
+                  backgroundColor: colors.primary,
+                  width: `${Math.max(xpProgress * 100, 2)}%`,
+                },
+              ]}
+            />
+          </View>
+          <Text style={[styles.xpDetail, { color: colors.muted }]}>
+            {levelInfo.xpInLevel} / {levelInfo.xpToNextLevel} XP til næste level
+          </Text>
+        </View>
+
+        {/* Stats */}
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.foreground }]}>Statistik</Text>
+          <View style={styles.statsGrid}>
+            <View style={styles.statItem}>
+              <Text style={[styles.statValue, { color: colors.primary }]}>
+                {player.totalTrashCollected}
+              </Text>
+              <Text style={[styles.statLabel, { color: colors.muted }]}>Skrald samlet</Text>
+            </View>
+            <View style={styles.statItem}>
+              <Text style={[styles.statValue, { color: colors.primary }]}>
+                {player.collection.length}
+              </Text>
+              <Text style={[styles.statLabel, { color: colors.muted }]}>TrashMons</Text>
+            </View>
+            <View style={styles.statItem}>
+              <Text style={[styles.statValue, { color: colors.primary }]}>
+                {player.xp}
+              </Text>
+              <Text style={[styles.statLabel, { color: colors.muted }]}>Total XP</Text>
+            </View>
+            <View style={styles.statItem}>
+              <Text style={[styles.statValue, { color: colors.primary }]}>
+                {player.badges.length}
+              </Text>
+              <Text style={[styles.statLabel, { color: colors.muted }]}>Badges</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Environmental Impact */}
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.foreground }]}>
+            Din Miljøpåvirkning
+          </Text>
+          <View style={styles.impactList}>
+            <View style={styles.impactRow}>
+              <Text style={styles.impactIcon}>⚖️</Text>
+              <View style={styles.impactTextCol}>
+                <Text style={[styles.impactValue, { color: colors.foreground }]}>
+                  {trashWeightKg} kg skrald fjernet
+                </Text>
+                <Text style={[styles.impactDesc, { color: colors.muted }]}>
+                  Det er som at rydde en hel legeplads!
+                </Text>
+              </View>
+            </View>
+            <View style={styles.impactRow}>
+              <Text style={styles.impactIcon}>🐟</Text>
+              <View style={styles.impactTextCol}>
+                <Text style={[styles.impactValue, { color: colors.foreground }]}>
+                  {fishSaved} fisk beskyttet
+                </Text>
+                <Text style={[styles.impactDesc, { color: colors.muted }]}>
+                  Mindre skrald i havet = glade fisk!
+                </Text>
+              </View>
+            </View>
+            <View style={styles.impactRow}>
+              <Text style={styles.impactIcon}>🌳</Text>
+              <View style={styles.impactTextCol}>
+                <Text style={[styles.impactValue, { color: colors.foreground }]}>
+                  {treesHelped} træer hjulpet
+                </Text>
+                <Text style={[styles.impactDesc, { color: colors.muted }]}>
+                  Ren natur hjælper træer med at vokse!
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Badges */}
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.foreground }]}>Badges</Text>
+          {Object.entries(BADGE_INFO).map(([key, badge]) => {
+            const earned = player.badges.includes(key);
+            return (
+              <View
+                key={key}
+                style={[styles.badgeRow, !earned && styles.badgeRowLocked]}
+              >
+                <Text style={[styles.badgeIcon, !earned && styles.badgeIconLocked]}>
+                  {earned ? badge.icon : "🔒"}
+                </Text>
+                <View style={styles.badgeTextCol}>
+                  <Text
+                    style={[
+                      styles.badgeName,
+                      { color: earned ? colors.foreground : colors.muted },
+                    ]}
+                  >
+                    {badge.name}
+                  </Text>
+                  <Text style={[styles.badgeDesc, { color: colors.muted }]}>
+                    {badge.description}
+                  </Text>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      </ScrollView>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 100,
+  },
+  avatarSection: {
+    alignItems: "center",
+    paddingVertical: 24,
+  },
+  avatarCircle: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  avatarEmoji: {
+    fontSize: 40,
+  },
+  playerName: {
+    fontSize: 24,
+    fontWeight: "800",
+    marginBottom: 6,
+  },
+  levelPill: {
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  levelPillText: {
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  card: {
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+    borderWidth: 1,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    marginBottom: 12,
+  },
+  xpBarOuter: {
+    height: 10,
+    borderRadius: 5,
+    overflow: "hidden",
+    marginBottom: 6,
+  },
+  xpBarInner: {
+    height: "100%",
+    borderRadius: 5,
+  },
+  xpDetail: {
+    fontSize: 12,
+  },
+  statsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+  },
+  statItem: {
+    width: "46%",
+    alignItems: "center",
+    paddingVertical: 8,
+  },
+  statValue: {
+    fontSize: 28,
+    fontWeight: "800",
+  },
+  statLabel: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  impactList: {
+    gap: 16,
+  },
+  impactRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  impactIcon: {
+    fontSize: 28,
+  },
+  impactTextCol: {
+    flex: 1,
+  },
+  impactValue: {
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  impactDesc: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  badgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 8,
+  },
+  badgeRowLocked: {
+    opacity: 0.4,
+  },
+  badgeIcon: {
+    fontSize: 28,
+  },
+  badgeIconLocked: {
+    opacity: 0.5,
+  },
+  badgeTextCol: {
+    flex: 1,
+  },
+  badgeName: {
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  badgeDesc: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+});

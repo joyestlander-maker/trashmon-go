@@ -1,0 +1,26 @@
+import { ImageSourcePropType } from "react-native";
+
+// Map imageKey to require() calls for bundled monster images
+// Real TrashMon images provided by the user
+const MONSTER_IMAGES: Record<string, ImageSourcePropType> = {
+  rusty: require("@/assets/images/monsters/rusty.png"),
+  glitter: require("@/assets/images/monsters/glitter.png"),
+};
+
+// Placeholder colors for monsters that don't have real images yet
+export const MONSTER_PLACEHOLDER_COLORS: Record<string, string> = {
+  crunchy: "#42A5F5",
+  shredder: "#A1887F",
+  sparky: "#FFEE58",
+  mossy: "#66BB6A",
+  crystal: "#80DEEA",
+  titanox: "#FFD700",
+};
+
+export function getMonsterImage(imageKey: string): ImageSourcePropType | null {
+  return MONSTER_IMAGES[imageKey] ?? null;
+}
+
+export function getMonsterPlaceholderColor(imageKey: string): string {
+  return MONSTER_PLACEHOLDER_COLORS[imageKey] ?? "#FF8C42";
+}

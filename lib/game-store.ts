@@ -1,0 +1,248 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createContext, useContext } from "react";
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "mixed";
+export type Rarity = "common" | "uncommon" | "rare" | "legendary";
+
+export interface TrashMon {
+  id: string;
+  name: string;
+  type: TrashType;
+  rarity: Rarity;
+  description: string;
+  imageKey: string; // key to look up the image in MONSTER_IMAGES
+  caughtAt: string; // ISO date string
+  xpValue: number;
+}
+
+export interface PlayerProfile {
+  name: string;
+  level: number;
+  xp: number;
+  xpToNextLevel: number;
+  totalTrashCollected: number;
+  collection: TrashMon[];
+  badges: string[];
+}
+
+export interface GameState {
+  player: PlayerProfile;
+  isLoaded: boolean;
+}
+
+// ─── Monster Database ────────────────────────────────────────────────────────
+
+export const MONSTER_DATABASE: Omit<TrashMon, "id" | "caughtAt">[] = [
+  {
+    name: "Rusty",
+    type: "metal",
+    rarity: "rare",
+    description: "A cheerful metal monster made from old bottle caps and screws. Rusty loves to dance in the rain and never gets tired!",
+    imageKey: "rusty",
+    xpValue: 50,
+  },
+  {
+    name: "Glitter",
+    type: "mixed",
+    rarity: "rare",
+    description: "A fancy monster who decorates herself with ribbons and stickers. Glitter believes every piece of trash deserves a second chance to shine!",
+    imageKey: "glitter",
+    xpValue: 50,
+  },
+  {
+    name: "Crunchy",
+    type: "plastic",
+    rarity: "common",
+    description: "Made entirely from crushed plastic bottles. Crunchy makes a satisfying sound when he walks and loves to recycle!",
+    imageKey: "crunchy",
+    xpValue: 20,
+  },
+  {
+    name: "Shredder",
+    type: "paper",
+    rarity: "common",
+    description: "A paper monster who can fold himself into any shape. His favorite trick is turning old newspapers into origami birds!",
+    imageKey: "shredder",
+    xpValue: 20,
+  },
+  {
+    name: "Sparky",
+    type: "electronic",
+    rarity: "uncommon",
+    description: "Built from old batteries and wires. Sparky can light up in the dark and loves to tell electric jokes!",
+    imageKey: "sparky",
+    xpValue: 35,
+  },
+  {
+    name: "Mossy",
+    type: "organic",
+    rarity: "uncommon",
+    description: "A gentle monster covered in moss and leaves. Mossy turns compost into beautiful flowers wherever he goes!",
+    imageKey: "mossy",
+    xpValue: 35,
+  },
+  {
+    name: "Crystal",
+    type: "glass",
+    rarity: "uncommon",
+    description: "Made from colorful glass shards that sparkle in the sunlight. Crystal sings beautiful melodies when the wind blows!",
+    imageKey: "crystal",
+    xpValue: 35,
+  },
+  {
+    name: "Titanox",
+    type: "metal",
+    rarity: "legendary",
+    description: "The legendary king of all TrashMons! Titanox is forged from the rarest metals and protects the environment with his mighty recycling powers!",
+    imageKey: "titanox",
+    xpValue: 100,
+  },
+];
+
+// ─── Rarity Config ───────────────────────────────────────────────────────────
+
+export const RARITY_CONFIG: Record<Rarity, { color: string; stars: number; chance: number }> = {
+  common: { color: "#8B8B8B", stars: 1, chance: 0.45 },
+  uncommon: { color: "#4CAF50", stars: 2, chance: 0.30 },
+  rare: { color: "#2196F3", stars: 3, chance: 0.20 },
+  legendary: { color: "#FFD700", stars: 4, chance: 0.05 },
+};
+
+export const TYPE_CONFIG: Record<TrashType, { label: string; emoji: string; color: string }> = {
+  plastic: { label: "Plastik", emoji: "♻️", color: "#42A5F5" },
+  metal: { label: "Metal", emoji: "🔩", color: "#78909C" },
+  paper: { label: "Papir", emoji: "📄", color: "#A1887F" },
+  glass: { label: "Glas", emoji: "💎", color: "#80DEEA" },
+  organic: { label: "Organisk", emoji: "🌿", color: "#66BB6A" },
+  electronic: { label: "Elektronik", emoji: "⚡", color: "#FFEE58" },
+  mixed: { label: "Blandet", emoji: "🎨", color: "#CE93D8" },
+};
+
+// ─── Helper Functions ────────────────────────────────────────────────────────
+
+const STORAGE_KEY = "trashmon_game_state";
+
+export function getDefaultPlayer(): PlayerProfile {
+  return {
+    name: "TrashMon Trainer",
+    level: 1,
+    xp: 0,
+    xpToNextLevel: 100,
+    totalTrashCollected: 0,
+    collection: [],
+    badges: [],
+  };
+}
+
+export async function loadGameState(): Promise<PlayerProfile> {
+  try {
+    const data = await AsyncStorage.getItem(STORAGE_KEY);
+    if (data) {
+      return JSON.parse(data) as PlayerProfile;
+    }
+  } catch (e) {
+    console.error("Failed to load game state:", e);
+  }
+  return getDefaultPlayer();
+}
+
+export async function saveGameState(player: PlayerProfile): Promise<void> {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(player));
+  } catch (e) {
+    console.error("Failed to save game state:", e);
+  }
+}
+
+export function calculateLevel(xp: number): { level: number; xpInLevel: number; xpToNextLevel: number } {
+  let level = 1;
+  let xpNeeded = 100;
+  let totalXpForLevel = 0;
+
+  while (xp >= totalXpForLevel + xpNeeded) {
+    totalXpForLevel += xpNeeded;
+    level++;
+    xpNeeded = Math.floor(100 * Math.pow(1.3, level - 1));
+  }
+
+  return {
+    level,
+    xpInLevel: xp - totalXpForLevel,
+    xpToNextLevel: xpNeeded,
+  };
+}
+
+export function rollRandomMonster(): Omit<TrashMon, "id" | "caughtAt"> {
+  const roll = Math.random();
+  let cumulative = 0;
+  let targetRarity: Rarity = "common";
+
+  for (const [rarity, config] of Object.entries(RARITY_CONFIG)) {
+    cumulative += config.chance;
+    if (roll <= cumulative) {
+      targetRarity = rarity as Rarity;
+      break;
+    }
+  }
+
+  const candidates = MONSTER_DATABASE.filter((m) => m.rarity === targetRarity);
+  if (candidates.length === 0) {
+    return MONSTER_DATABASE[0];
+  }
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+export function checkBadges(player: PlayerProfile): string[] {
+  const newBadges: string[] = [];
+
+  if (player.totalTrashCollected >= 1 && !player.badges.includes("first_catch")) {
+    newBadges.push("first_catch");
+  }
+  if (player.totalTrashCollected >= 5 && !player.badges.includes("trash_hunter")) {
+    newBadges.push("trash_hunter");
+  }
+  if (player.totalTrashCollected >= 10 && !player.badges.includes("eco_warrior")) {
+    newBadges.push("eco_warrior");
+  }
+  if (player.totalTrashCollected >= 25 && !player.badges.includes("planet_hero")) {
+    newBadges.push("planet_hero");
+  }
+  if (player.collection.some((m) => m.rarity === "legendary") && !player.badges.includes("legendary_finder")) {
+    newBadges.push("legendary_finder");
+  }
+  if (player.collection.some((m) => m.rarity === "rare") && !player.badges.includes("rare_collector")) {
+    newBadges.push("rare_collector");
+  }
+
+  return newBadges;
+}
+
+export const BADGE_INFO: Record<string, { name: string; description: string; icon: string }> = {
+  first_catch: { name: "Første Fangst", description: "Fangede dit første TrashMon!", icon: "🎉" },
+  trash_hunter: { name: "Skraldejæger", description: "Samlede 5 stykker skrald", icon: "🔍" },
+  eco_warrior: { name: "Øko-Kriger", description: "Samlede 10 stykker skrald", icon: "⚔️" },
+  planet_hero: { name: "Planet-Helt", description: "Samlede 25 stykker skrald", icon: "🌍" },
+  legendary_finder: { name: "Legendarisk Fund", description: "Fandt et legendarisk TrashMon!", icon: "👑" },
+  rare_collector: { name: "Sjælden Samler", description: "Fandt et sjældent TrashMon!", icon: "💎" },
+};
+
+// ─── Context ─────────────────────────────────────────────────────────────────
+
+export interface GameContextType {
+  player: PlayerProfile;
+  isLoaded: boolean;
+  catchMonster: () => Promise<TrashMon>;
+  refreshPlayer: () => Promise<void>;
+}
+
+export const GameContext = createContext<GameContextType | null>(null);
+
+export function useGame(): GameContextType {
+  const ctx = useContext(GameContext);
+  if (!ctx) {
+    throw new Error("useGame must be used within a GameProvider");
+  }
+  return ctx;
+}
