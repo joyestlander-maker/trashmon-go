@@ -48,3 +48,7 @@
 - [x] Update Scan flow to auto-detect material and catch monster
 - [x] Fix camera permission handling on web
 - [x] Fix camera feed on web - implement image picker fallback
+- [x] Implement real-time frame capture from camera
+- [x] Add continuous AI analysis of camera frames
+- [x] Show detection result when AI is confident
+- [x] Add catch button when trash type is detected
