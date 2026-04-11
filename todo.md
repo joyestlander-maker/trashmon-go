@@ -43,3 +43,6 @@
 - [x] Refactor: Show scanner overlay directly in camera feed
 - [x] Refactor: Combine capture and catch into single button
 - [x] Remove preview step from camera workflow
+- [x] Implement AI-based trash type detection from camera image
+- [x] Remove manual trash type selector screen
+- [x] Update Scan flow to auto-detect material and catch monster

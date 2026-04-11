@@ -1,51 +1,32 @@
-import { View, Text, Pressable, StyleSheet, Animated, Platform, ScrollView } from "react-native";
+import { View, Text, Pressable, StyleSheet, Animated, Platform, ScrollView, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useState, useRef, useEffect } from "react";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { ScreenContainer } from "@/components/screen-container";
 import { useGame } from "@/lib/game-store";
 import { useColors } from "@/hooks/use-colors";
-import { TYPE_CONFIG, type TrashType } from "@/lib/game-store";
+import { type TrashType } from "@/lib/game-store";
+import { trpc } from "@/lib/trpc";
 import * as Haptics from "expo-haptics";
 
-type ScanState = "select" | "camera" | "catching";
+type ScanState = "camera" | "detecting" | "catching";
 
 export default function ScanScreen() {
   const router = useRouter();
   const { catchMonster } = useGame();
   const colors = useColors();
-  const [scanState, setScanState] = useState<ScanState>("select");
-  const [selectedType, setSelectedType] = useState<TrashType | null>(null);
+  const [scanState, setScanState] = useState<ScanState>("camera");
   const [permission, requestPermission] = useCameraPermissions();
+  const [detectedType, setDetectedType] = useState<TrashType | null>(null);
   const cameraRef = useRef<CameraView>(null);
-  const pulseAnim = useRef(new Animated.Value(1)).current;
   const scanLineAnim = useRef(new Animated.Value(0)).current;
+  
+  // Trash detection mutation
+  const detectTrashMutation = trpc.trash.detectType.useMutation();
 
-  // Pulse animation for the scan button
+  // Scanning animation
   useEffect(() => {
-    if (scanState === "select" && selectedType) {
-      const pulse = Animated.loop(
-        Animated.sequence([
-          Animated.timing(pulseAnim, {
-            toValue: 1.08,
-            duration: 1000,
-            useNativeDriver: true,
-          }),
-          Animated.timing(pulseAnim, {
-            toValue: 1,
-            duration: 1000,
-            useNativeDriver: true,
-          }),
-        ])
-      );
-      pulse.start();
-      return () => pulse.stop();
-    }
-  }, [scanState, selectedType, pulseAnim]);
-
-  // Scanning animation in camera
-  useEffect(() => {
-    if (scanState === "camera") {
+    if (scanState === "camera" || scanState === "detecting") {
       const scanLine = Animated.loop(
         Animated.sequence([
           Animated.timing(scanLineAnim, {
@@ -65,22 +46,6 @@ export default function ScanScreen() {
     }
   }, [scanState, scanLineAnim]);
 
-  const handleOpenCamera = async () => {
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-
-    if (!permission?.granted) {
-      const result = await requestPermission();
-      if (!result.granted) {
-        alert("Kamera-tilladelse er påkrævet for at scanne skrald");
-        return;
-      }
-    }
-
-    setScanState("camera");
-  };
-
   const handleCapture = async () => {
     if (!cameraRef.current) return;
 
@@ -88,13 +53,32 @@ export default function ScanScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
 
-    setScanState("catching");
+    setScanState("detecting");
 
     try {
-      // Simulate catching delay (scanning animation runs during this time)
-      await new Promise(resolve => setTimeout(resolve, 2500));
+      // Take photo
+      const photo = await cameraRef.current.takePictureAsync({
+        quality: 0.8,
+        base64: false,
+        skipProcessing: false,
+      });
 
-      const monster = await catchMonster(selectedType!);
+      // Detect trash type using AI
+      const detection = await detectTrashMutation.mutateAsync({
+        imageUrl: photo.uri,
+      });
+
+      // Map detected type to game trash type
+      const trashType = detection.trashType as TrashType;
+      setDetectedType(trashType);
+
+      // Simulate catching delay
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      setScanState("catching");
+
+      // Catch monster
+      const monster = await catchMonster(trashType);
 
       if (Platform.OS !== "web") {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -108,11 +92,14 @@ export default function ScanScreen() {
 
       // Reset after navigation
       setTimeout(() => {
-        setScanState("select");
-        setSelectedType(null);
+        setScanState("camera");
+        setDetectedType(null);
       }, 500);
-    } catch (e) {
-      console.error("Failed to catch monster:", e);
+    } catch (error) {
+      console.error("Failed to detect or catch:", error);
+      if (Platform.OS !== "web") {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      }
       setScanState("camera");
     }
   };
@@ -121,8 +108,6 @@ export default function ScanScreen() {
     inputRange: [0, 1],
     outputRange: [0, 240],
   });
-
-  const trashTypes: TrashType[] = ["metal", "glass", "paper", "plastic", "electronic", "organic", "medical"];
 
   // Camera permission not loaded yet
   if (!permission) {
@@ -135,209 +120,150 @@ export default function ScanScreen() {
     );
   }
 
+  // Request permission if not granted
+  if (!permission.granted) {
+    return (
+      <ScreenContainer>
+        <View style={styles.container}>
+          <Text style={[styles.title, { color: colors.foreground }]}>Kamera-tilladelse påkrævet</Text>
+          <Text style={[styles.subtitle, { color: colors.muted }]}>
+            Vi har brug for adgang til dit kamera for at scanne skrald
+          </Text>
+          <Pressable
+            onPress={requestPermission}
+            style={({ pressed }) => [
+              styles.permissionButton,
+              {
+                backgroundColor: colors.primary,
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}
+          >
+            <Text style={styles.permissionButtonText}>Giv tilladelse</Text>
+          </Pressable>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
   return (
-    <ScreenContainer edges={scanState !== "select" ? ["top", "bottom", "left", "right"] : ["top", "left", "right"]}>
-      {scanState === "select" && (
-        <ScrollView contentContainerStyle={styles.container}>
-          <View style={styles.header}>
-            <Text style={[styles.title, { color: colors.foreground }]}>Hvad har du fundet?</Text>
-            <Text style={[styles.subtitle, { color: colors.muted }]}>
-              Vælg skraldtypen, så finder vi det rigtige TrashMon! 🎯
-            </Text>
-          </View>
+    <ScreenContainer edges={["top", "bottom", "left", "right"]}>
+      <View style={styles.cameraContainer}>
+        <CameraView
+          ref={cameraRef}
+          style={styles.camera}
+          facing="back"
+        />
+        
+        {/* Scanner overlay */}
+        <View style={styles.scannerOverlay}>
+          {/* Close button */}
+          <Pressable
+            onPress={() => router.back()}
+            style={({ pressed }) => [
+              styles.closeButton,
+              { opacity: pressed ? 0.6 : 1 },
+            ]}
+          >
+            <Text style={styles.closeButtonText}>✕</Text>
+          </Pressable>
 
-          <View style={styles.typeGrid}>
-            {trashTypes.map((type) => {
-              const config = TYPE_CONFIG[type];
-              const isSelected = selectedType === type;
-              return (
-                <Pressable
-                  key={type}
-                  onPress={() => setSelectedType(type)}
-                  style={({ pressed }) => [
-                    styles.typeButton,
-                    {
-                      backgroundColor: isSelected ? config.color : colors.surface,
-                      borderColor: config.color,
-                      borderWidth: 2,
-                      opacity: pressed ? 0.7 : 1,
-                    },
-                  ]}
-                >
-                  <Text style={styles.typeEmoji}>{config.emoji}</Text>
-                  <Text
-                    style={[
-                      styles.typeLabel,
-                      {
-                        color: isSelected ? "#FFF" : colors.foreground,
-                        fontWeight: isSelected ? "bold" : "normal",
-                      },
-                    ]}
-                  >
-                    {config.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          {/* Viewfinder with scanner animation */}
+          <View style={styles.viewfinderArea}>
+            <View style={[styles.viewfinder, { borderColor: colors.primary }]}>
+              {/* Corner brackets */}
+              <View style={[styles.corner, styles.topLeft, { borderColor: colors.primary }]} />
+              <View style={[styles.corner, styles.topRight, { borderColor: colors.primary }]} />
+              <View style={[styles.corner, styles.bottomLeft, { borderColor: colors.primary }]} />
+              <View style={[styles.corner, styles.bottomRight, { borderColor: colors.primary }]} />
 
-          {selectedType && (
-            <Animated.View
-              style={[
-                styles.scanButtonContainer,
-                {
-                  transform: [{ scale: pulseAnim }],
-                },
-              ]}
-            >
-              <Pressable
-                onPress={handleOpenCamera}
-                style={({ pressed }) => [
-                  styles.scanButton,
+              {/* Scan line animation */}
+              <Animated.View
+                style={[
+                  styles.scanLine,
                   {
                     backgroundColor: colors.primary,
-                    opacity: pressed ? 0.8 : 1,
+                    transform: [{ translateY: scanLineTranslate }],
                   },
                 ]}
-              >
-                <Text style={styles.scanButtonEmoji}>📷</Text>
-                <Text style={styles.scanButtonText}>Åbn Kamera</Text>
-              </Pressable>
-            </Animated.View>
-          )}
-        </ScrollView>
-      )}
-
-      {(scanState === "camera" || scanState === "catching") && permission.granted && (
-        <View style={styles.cameraContainer}>
-          <CameraView
-            ref={cameraRef}
-            style={styles.camera}
-            facing="back"
-          />
-          
-          {/* Scanner overlay */}
-          <View style={styles.scannerOverlay}>
-            {/* Close button */}
-            <Pressable
-              onPress={() => setScanState("select")}
-              style={({ pressed }) => [
-                styles.closeButton,
-                { opacity: pressed ? 0.6 : 1 },
-              ]}
-            >
-              <Text style={styles.closeButtonText}>✕</Text>
-            </Pressable>
-
-            {/* Viewfinder with scanner animation */}
-            <View style={styles.viewfinderArea}>
-              <View style={[styles.viewfinder, { borderColor: colors.primary }]}>
-                {/* Corner brackets */}
-                <View style={[styles.corner, styles.topLeft, { borderColor: colors.primary }]} />
-                <View style={[styles.corner, styles.topRight, { borderColor: colors.primary }]} />
-                <View style={[styles.corner, styles.bottomLeft, { borderColor: colors.primary }]} />
-                <View style={[styles.corner, styles.bottomRight, { borderColor: colors.primary }]} />
-
-                {/* Scan line animation */}
-                <Animated.View
-                  style={[
-                    styles.scanLine,
-                    {
-                      backgroundColor: colors.primary,
-                      transform: [{ translateY: scanLineTranslate }],
-                    },
-                  ]}
-                />
-              </View>
-            </View>
-
-            {/* Status text */}
-            <Text style={[styles.statusText, { color: colors.foreground }]}>
-              {scanState === "catching" ? "Fanger TrashMon..." : "Rettud på skraldet"}
-            </Text>
-
-            {/* Capture button */}
-            <View style={styles.captureButtonContainer}>
-              <Pressable
-                onPress={handleCapture}
-                disabled={scanState === "catching"}
-                style={({ pressed }) => [
-                  styles.captureButton,
-                  { opacity: scanState === "catching" ? 0.5 : pressed ? 0.8 : 1 },
-                ]}
-              >
-                <View style={styles.captureButtonInner} />
-              </Pressable>
+              />
             </View>
           </View>
+
+          {/* Status text */}
+          <View style={styles.statusContainer}>
+            {scanState === "detecting" && (
+              <>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={[styles.statusText, { color: colors.foreground }]}>
+                  Analyserer skrald...
+                </Text>
+                {detectedType && (
+                  <Text style={[styles.detectionText, { color: colors.muted }]}>
+                    Fundet: {detectedType}
+                  </Text>
+                )}
+              </>
+            )}
+            {scanState === "catching" && (
+              <>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={[styles.statusText, { color: colors.foreground }]}>
+                  Fanger TrashMon...
+                </Text>
+              </>
+            )}
+            {scanState === "camera" && (
+              <Text style={[styles.statusText, { color: colors.foreground }]}>
+                Rettud på skraldet
+              </Text>
+            )}
+          </View>
+
+          {/* Capture button */}
+          <View style={styles.captureButtonContainer}>
+            <Pressable
+              onPress={handleCapture}
+              disabled={scanState !== "camera"}
+              style={({ pressed }) => [
+                styles.captureButton,
+                { opacity: scanState !== "camera" ? 0.5 : pressed ? 0.8 : 1 },
+              ]}
+            >
+              <View style={styles.captureButtonInner} />
+            </Pressable>
+          </View>
         </View>
-      )}
+      </View>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flexGrow: 1,
+    flex: 1,
     paddingHorizontal: 16,
     paddingVertical: 20,
-    gap: 24,
-  },
-  header: {
+    justifyContent: "center",
     alignItems: "center",
-    gap: 8,
+    gap: 16,
   },
   title: {
     fontSize: 28,
     fontWeight: "bold",
+    textAlign: "center",
   },
   subtitle: {
     fontSize: 14,
     textAlign: "center",
   },
-  typeGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    gap: 12,
-  },
-  typeButton: {
-    width: "30%",
-    minHeight: 100,
-    borderRadius: 12,
-    padding: 12,
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 8,
-  },
-  typeEmoji: {
-    fontSize: 32,
-  },
-  typeLabel: {
-    fontSize: 12,
-    textAlign: "center",
-  },
-  scanButtonContainer: {
-    alignItems: "center",
-    marginTop: 20,
-  },
-  scanButton: {
+  permissionButton: {
     paddingHorizontal: 32,
-    paddingVertical: 16,
-    borderRadius: 50,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    paddingVertical: 12,
+    borderRadius: 24,
+    marginTop: 16,
   },
-  scanButtonEmoji: {
-    fontSize: 24,
-  },
-  scanButtonText: {
+  permissionButtonText: {
     color: "#FFF",
     fontSize: 16,
     fontWeight: "bold",
@@ -422,9 +348,17 @@ const styles = StyleSheet.create({
     height: 3,
     top: 0,
   },
+  statusContainer: {
+    alignItems: "center",
+    gap: 8,
+  },
   statusText: {
     fontSize: 14,
     fontWeight: "500",
+    textAlign: "center",
+  },
+  detectionText: {
+    fontSize: 12,
     textAlign: "center",
   },
   captureButtonContainer: {
