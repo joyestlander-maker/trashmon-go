@@ -33,3 +33,6 @@
 - [x] Build upload screen with image picker and monster creation
 - [x] Add UGC tab to navigation
 - [x] Add milestone notifications and unlock celebrations
+- [x] Make welcome screen the persistent home screen (shown every app open)
+- [x] Add navigation from welcome to game tabs
+- [x] Add back button in game tabs to return to welcome

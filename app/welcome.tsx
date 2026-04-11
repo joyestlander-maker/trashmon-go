@@ -39,8 +39,7 @@ export default function WelcomeScreen() {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
-    await markWelcomeAsSeen();
-    router.replace("/(tabs)");
+    router.push("/(tabs)");
   };
 
   const handleSpeakWelcome = async () => {
@@ -152,7 +151,7 @@ export default function WelcomeScreen() {
               pressed && { transform: [{ scale: 0.95 }], opacity: 0.9 },
             ]}
           >
-            <Text style={styles.startButtonText}>Start Eventyr 🚀</Text>
+            <Text style={styles.startButtonText}>Gå til Spillet 🚀</Text>
           </Pressable>
 
           {/* Fun Fact */}
