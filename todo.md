@@ -47,3 +47,4 @@
 - [x] Remove manual trash type selector screen
 - [x] Update Scan flow to auto-detect material and catch monster
 - [x] Fix camera permission handling on web
+- [x] Fix camera feed on web - implement image picker fallback

@@ -8,6 +8,7 @@ import { useColors } from "@/hooks/use-colors";
 import { type TrashType } from "@/lib/game-store";
 import { trpc } from "@/lib/trpc";
 import * as Haptics from "expo-haptics";
+import * as ImagePicker from "expo-image-picker";
 
 type ScanState = "idle" | "camera" | "detecting" | "catching";
 
@@ -30,18 +31,19 @@ export default function ScanScreen() {
     const initCamera = async () => {
       if (!permission) return;
       
+      // On web, skip camera initialization
+      if (Platform.OS === "web") {
+        setScanState("camera");
+        return;
+      }
+
+      // On native, request permission
       if (!permission.granted) {
-        // On web, camera permission is handled differently
-        if (Platform.OS === "web") {
+        const result = await requestPermission();
+        if (result.granted) {
           setScanState("camera");
         } else {
-          // On native, request permission
-          const result = await requestPermission();
-          if (result.granted) {
-            setScanState("camera");
-          } else {
-            setPermissionError("Kamera-tilladelse påkrævet");
-          }
+          setPermissionError("Kamera-tilladelse påkrævet");
         }
       } else {
         setScanState("camera");
@@ -74,25 +76,58 @@ export default function ScanScreen() {
   }, [scanState, scanLineAnim]);
 
   const handleCapture = async () => {
+    if (Platform.OS === "web") {
+      // On web, use image picker
+      await handleWebCapture();
+    } else {
+      // On native, use camera
+      await handleNativeCapture();
+    }
+  };
+
+  const handleNativeCapture = async () => {
     if (!cameraRef.current) return;
 
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    }
-
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setScanState("detecting");
 
     try {
-      // Take photo
       const photo = await cameraRef.current.takePictureAsync({
         quality: 0.8,
         base64: false,
         skipProcessing: false,
       });
 
+      await processImage(photo.uri);
+    } catch (error) {
+      console.error("Failed to capture:", error);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      setScanState("camera");
+    }
+  };
+
+  const handleWebCapture = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: false,
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        setScanState("detecting");
+        await processImage(result.assets[0].uri);
+      }
+    } catch (error) {
+      console.error("Failed to pick image:", error);
+    }
+  };
+
+  const processImage = async (imageUri: string) => {
+    try {
       // Detect trash type using AI
       const detection = await detectTrashMutation.mutateAsync({
-        imageUrl: photo.uri,
+        imageUrl: imageUri,
       });
 
       // Map detected type to game trash type
@@ -142,13 +177,13 @@ export default function ScanScreen() {
       <ScreenContainer>
         <View style={styles.container}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={[styles.title, { color: colors.foreground }]}>Indlæser kamera...</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>Indlæser...</Text>
         </View>
       </ScreenContainer>
     );
   }
 
-  // Permission error
+  // Permission error (native only)
   if (permissionError) {
     return (
       <ScreenContainer>
@@ -180,6 +215,62 @@ export default function ScanScreen() {
     );
   }
 
+  // Web mode - show upload button
+  if (Platform.OS === "web") {
+    return (
+      <ScreenContainer edges={["top", "bottom", "left", "right"]}>
+        <View style={styles.webContainer}>
+          <View style={styles.webContent}>
+            <Text style={[styles.webTitle, { color: colors.foreground }]}>📸 Vælg skrald billede</Text>
+            <Text style={[styles.webSubtitle, { color: colors.muted }]}>
+              Upload et billede af skraldet fra din enhed
+            </Text>
+
+            {scanState === "detecting" && (
+              <>
+                <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 20 }} />
+                <Text style={[styles.statusText, { color: colors.foreground }]}>
+                  Analyserer skrald...
+                </Text>
+                {detectedType && (
+                  <Text style={[styles.detectionText, { color: colors.muted }]}>
+                    Fundet: {detectedType}
+                  </Text>
+                )}
+              </>
+            )}
+
+            {scanState === "catching" && (
+              <>
+                <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 20 }} />
+                <Text style={[styles.statusText, { color: colors.foreground }]}>
+                  Fanger TrashMon...
+                </Text>
+              </>
+            )}
+
+            {scanState === "camera" && (
+              <Pressable
+                onPress={handleCapture}
+                disabled={scanState !== "camera"}
+                style={({ pressed }) => [
+                  styles.webButton,
+                  {
+                    backgroundColor: colors.primary,
+                    opacity: pressed ? 0.8 : 1,
+                  },
+                ]}
+              >
+                <Text style={styles.webButtonText}>Vælg billede</Text>
+              </Pressable>
+            )}
+          </View>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  // Native camera mode
   return (
     <ScreenContainer edges={["top", "bottom", "left", "right"]}>
       <View style={styles.cameraContainer}>
@@ -302,6 +393,48 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
   },
+  webContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 16,
+  },
+  webContent: {
+    width: "100%",
+    maxWidth: 400,
+    alignItems: "center",
+    gap: 20,
+  },
+  webTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+    textAlign: "center",
+  },
+  webSubtitle: {
+    fontSize: 14,
+    textAlign: "center",
+  },
+  webButton: {
+    width: "100%",
+    paddingVertical: 14,
+    borderRadius: 24,
+    alignItems: "center",
+    marginTop: 8,
+  },
+  webButtonText: {
+    color: "#FFF",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  statusText: {
+    fontSize: 14,
+    fontWeight: "500",
+    textAlign: "center",
+  },
+  detectionText: {
+    fontSize: 12,
+    textAlign: "center",
+  },
   cameraContainer: {
     flex: 1,
   },
@@ -385,15 +518,6 @@ const styles = StyleSheet.create({
   statusContainer: {
     alignItems: "center",
     gap: 8,
-  },
-  statusText: {
-    fontSize: 14,
-    fontWeight: "500",
-    textAlign: "center",
-  },
-  detectionText: {
-    fontSize: 12,
-    textAlign: "center",
   },
   captureButtonContainer: {
     alignItems: "center",
