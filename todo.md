@@ -55,3 +55,4 @@
 - [ ] Fix camera not opening on web - use pure browser API, avoid expo-camera hooks on web
 - [x] Rewrite Scan screen as web-only: upload image, AI analysis, Fang/Genscan buttons
 - [x] Replace Crunchy monster placeholder with user-provided image
+- [x] Replace Shredder monster placeholder with user-provided image
