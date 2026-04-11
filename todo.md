@@ -52,4 +52,3 @@
 - [x] Add continuous AI analysis of camera frames
 - [x] Show detection result when AI is confident
 - [x] Add catch button when trash type is detected
-- [x] Implement live webcam on web using browser camera API

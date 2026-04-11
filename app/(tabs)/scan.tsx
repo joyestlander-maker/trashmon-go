@@ -8,6 +8,7 @@ import { useColors } from "@/hooks/use-colors";
 import { type TrashType } from "@/lib/game-store";
 import { trpc } from "@/lib/trpc";
 import * as Haptics from "expo-haptics";
+import * as ImagePicker from "expo-image-picker";
 
 type ScanState = "idle" | "scanning" | "detected" | "catching";
 
@@ -25,8 +26,6 @@ export default function ScanScreen() {
   const [permissionError, setPermissionError] = useState<string | null>(null);
   const [detection, setDetection] = useState<DetectionResult | null>(null);
   const cameraRef = useRef<CameraView>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const scanLineAnim = useRef(new Animated.Value(0)).current;
   const detectionIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastDetectionTimeRef = useRef<number>(0);
@@ -39,20 +38,9 @@ export default function ScanScreen() {
     const initCamera = async () => {
       if (!permission) return;
       
-      // On web, initialize webcam
+      // On web, skip camera initialization
       if (Platform.OS === "web") {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "environment" },
-          });
-          if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-            setScanState("scanning");
-          }
-        } catch (error) {
-          console.error("Webcam error:", error);
-          setPermissionError("Webcam-tilladelse påkrævet");
-        }
+        setScanState("scanning");
         return;
       }
 
@@ -70,14 +58,6 @@ export default function ScanScreen() {
     };
 
     initCamera();
-
-    return () => {
-      // Cleanup webcam stream on unmount
-      if (videoRef.current && videoRef.current.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
-      }
-    };
   }, [permission, requestPermission]);
 
   // Scanning animation
@@ -104,7 +84,7 @@ export default function ScanScreen() {
 
   // Real-time frame analysis
   useEffect(() => {
-    if (scanState !== "scanning") return;
+    if (scanState !== "scanning" || Platform.OS === "web") return;
 
     const analyzeFrame = async () => {
       try {
@@ -113,35 +93,18 @@ export default function ScanScreen() {
         if (now - lastDetectionTimeRef.current < 2000) return;
         lastDetectionTimeRef.current = now;
 
-        let imageUri: string | null = null;
+        if (!cameraRef.current) return;
 
-        if (Platform.OS === "web") {
-          // On web, capture from video element
-          if (!videoRef.current || !canvasRef.current) return;
-          
-          const ctx = canvasRef.current.getContext("2d");
-          if (!ctx) return;
-
-          canvasRef.current.width = videoRef.current.videoWidth;
-          canvasRef.current.height = videoRef.current.videoHeight;
-          ctx.drawImage(videoRef.current, 0, 0);
-          imageUri = canvasRef.current.toDataURL("image/jpeg", 0.5);
-        } else {
-          // On native, capture from camera
-          if (!cameraRef.current) return;
-          const photo = await cameraRef.current.takePictureAsync({
-            quality: 0.5,
-            base64: false,
-            skipProcessing: true,
-          });
-          imageUri = photo.uri;
-        }
-
-        if (!imageUri) return;
+        // Capture frame from camera
+        const photo = await cameraRef.current.takePictureAsync({
+          quality: 0.5, // Lower quality for faster processing
+          base64: false,
+          skipProcessing: true,
+        });
 
         // Analyze frame
         const result = await detectTrashMutation.mutateAsync({
-          imageUrl: imageUri,
+          imageUrl: photo.uri,
         });
 
         // If detection is confident (>70%), show result
@@ -215,6 +178,32 @@ export default function ScanScreen() {
     setScanState("scanning");
   };
 
+  const handleWebCapture = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: false,
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        setScanState("detected");
+        
+        // Analyze uploaded image
+        const detection = await detectTrashMutation.mutateAsync({
+          imageUrl: result.assets[0].uri,
+        });
+
+        setDetection({
+          trashType: detection.trashType as TrashType,
+          confidence: detection.confidence || 0.85,
+        });
+      }
+    } catch (error) {
+      console.error("Failed to pick image:", error);
+    }
+  };
+
   const scanLineTranslate = scanLineAnim.interpolate({
     inputRange: [0, 1],
     outputRange: [0, 240],
@@ -232,7 +221,7 @@ export default function ScanScreen() {
     );
   }
 
-  // Permission error
+  // Permission error (native only)
   if (permissionError) {
     return (
       <ScreenContainer>
@@ -243,25 +232,10 @@ export default function ScanScreen() {
           </Text>
           <Pressable
             onPress={async () => {
-              if (Platform.OS === "web") {
-                try {
-                  const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: "environment" },
-                  });
-                  if (videoRef.current) {
-                    videoRef.current.srcObject = stream;
-                    setPermissionError(null);
-                    setScanState("scanning");
-                  }
-                } catch (error) {
-                  console.error("Webcam error:", error);
-                }
-              } else {
-                const result = await requestPermission();
-                if (result.granted) {
-                  setPermissionError(null);
-                  setScanState("scanning");
-                }
+              const result = await requestPermission();
+              if (result.granted) {
+                setPermissionError(null);
+                setScanState("scanning");
               }
             }}
             style={({ pressed }) => [
@@ -279,112 +253,78 @@ export default function ScanScreen() {
     );
   }
 
-  // Web mode - show webcam feed
+  // Web mode - show upload button
   if (Platform.OS === "web") {
     return (
       <ScreenContainer edges={["top", "bottom", "left", "right"]}>
-        <View style={styles.webCameraContainer}>
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            style={styles.webVideo}
-          />
-          <canvas ref={canvasRef} style={{ display: "none" }} />
+        <View style={styles.webContainer}>
+          <View style={styles.webContent}>
+            <Text style={[styles.webTitle, { color: colors.foreground }]}>📸 Scan skrald</Text>
+            <Text style={[styles.webSubtitle, { color: colors.muted }]}>
+              Upload et billede for at identificere materialet
+            </Text>
 
-          {/* Scanner overlay */}
-          <View style={styles.scannerOverlay}>
-            {/* Close button */}
-            <Pressable
-              onPress={() => router.back()}
-              style={({ pressed }) => [
-                styles.closeButton,
-                { opacity: pressed ? 0.6 : 1 },
-              ]}
-            >
-              <Text style={styles.closeButtonText}>✕</Text>
-            </Pressable>
-
-            {/* Viewfinder with scanner animation */}
-            <View style={styles.viewfinderArea}>
-              <View style={[styles.viewfinder, { borderColor: colors.primary }]}>
-                {/* Corner brackets */}
-                <View style={[styles.corner, styles.topLeft, { borderColor: colors.primary }]} />
-                <View style={[styles.corner, styles.topRight, { borderColor: colors.primary }]} />
-                <View style={[styles.corner, styles.bottomLeft, { borderColor: colors.primary }]} />
-                <View style={[styles.corner, styles.bottomRight, { borderColor: colors.primary }]} />
-
-                {/* Scan line animation */}
-                <Animated.View
-                  style={[
-                    styles.scanLine,
-                    {
-                      backgroundColor: colors.primary,
-                      transform: [{ translateY: scanLineTranslate }],
-                    },
-                  ]}
-                />
-              </View>
-            </View>
-
-            {/* Status and detection display */}
-            <View style={styles.statusContainer}>
-              {scanState === "scanning" && !detection && (
-                <Text style={[styles.statusText, { color: colors.foreground }]}>
-                  Rettud på skraldet...
+            {detection && (
+              <View style={[styles.detectionCard, { borderColor: colors.primary }]}>
+                <Text style={[styles.detectionLabel, { color: colors.muted }]}>Fundet:</Text>
+                <Text style={[styles.detectionType, { color: colors.primary }]}>
+                  {detection.trashType}
                 </Text>
-              )}
-
-              {detection && (
-                <>
-                  <View style={[styles.detectionBadge, { backgroundColor: colors.primary }]}>
-                    <Text style={styles.detectionBadgeLabel}>FUNDET</Text>
-                  </View>
-                  <Text style={[styles.detectionName, { color: colors.foreground }]}>
-                    {detection.trashType}
-                  </Text>
-                  <Text style={[styles.confidenceText, { color: colors.muted }]}>
-                    {Math.round(detection.confidence * 100)}% sikkerhed
-                  </Text>
-                </>
-              )}
-
-              {scanState === "catching" && (
-                <>
-                  <ActivityIndicator size="large" color={colors.primary} />
-                  <Text style={[styles.statusText, { color: colors.foreground }]}>
-                    Fanger TrashMon...
-                  </Text>
-                </>
-              )}
-            </View>
-
-            {/* Catch button (only show when detected) */}
-            {detection && scanState !== "catching" && (
-              <View style={styles.captureButtonContainer}>
-                <Pressable
-                  onPress={handleCatch}
-                  style={({ pressed }) => [
-                    styles.captureButton,
-                    { opacity: pressed ? 0.8 : 1 },
-                  ]}
-                >
-                  <View style={styles.captureButtonInner} />
-                </Pressable>
+                <Text style={[styles.confidenceText, { color: colors.muted }]}>
+                  Sikkerhed: {Math.round(detection.confidence * 100)}%
+                </Text>
               </View>
             )}
 
-            {/* Rescan button */}
-            {detection && scanState !== "catching" && (
+            {!detection && (
               <Pressable
-                onPress={handleRescan}
+                onPress={handleWebCapture}
                 style={({ pressed }) => [
-                  styles.rescanLink,
-                  { opacity: pressed ? 0.6 : 1 },
+                  styles.webButton,
+                  {
+                    backgroundColor: colors.primary,
+                    opacity: pressed ? 0.8 : 1,
+                  },
                 ]}
               >
-                <Text style={styles.rescanLinkText}>Genscan</Text>
+                <Text style={styles.webButtonText}>Vælg billede</Text>
               </Pressable>
+            )}
+
+            {detection && (
+              <View style={styles.actionButtons}>
+                <Pressable
+                  onPress={handleCatch}
+                  disabled={scanState === "catching"}
+                  style={({ pressed }) => [
+                    styles.catchButton,
+                    {
+                      backgroundColor: colors.primary,
+                      opacity: scanState === "catching" ? 0.5 : pressed ? 0.8 : 1,
+                    },
+                  ]}
+                >
+                  <Text style={styles.catchButtonText}>
+                    {scanState === "catching" ? "Fanger..." : "Fang"}
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={handleRescan}
+                  disabled={scanState === "catching"}
+                  style={({ pressed }) => [
+                    styles.rescanButton,
+                    {
+                      borderColor: colors.primary,
+                      opacity: scanState === "catching" ? 0.5 : pressed ? 0.8 : 1,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.rescanButtonText, { color: colors.primary }]}>
+                    Genscan
+                  </Text>
+                </Pressable>
+              </View>
             )}
           </View>
         </View>
@@ -531,16 +471,83 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
   },
-  webCameraContainer: {
+  webContainer: {
     flex: 1,
-    position: "relative",
-    backgroundColor: "#000",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 16,
   },
-  webVideo: {
+  webContent: {
     width: "100%",
-    height: "100%",
-    objectFit: "cover",
-  } as any,
+    maxWidth: 400,
+    alignItems: "center",
+    gap: 20,
+  },
+  webTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+    textAlign: "center",
+  },
+  webSubtitle: {
+    fontSize: 14,
+    textAlign: "center",
+  },
+  detectionCard: {
+    width: "100%",
+    borderWidth: 2,
+    borderRadius: 12,
+    padding: 16,
+    alignItems: "center",
+    gap: 8,
+  },
+  detectionLabel: {
+    fontSize: 12,
+    fontWeight: "500",
+  },
+  detectionType: {
+    fontSize: 20,
+    fontWeight: "bold",
+  },
+  confidenceText: {
+    fontSize: 12,
+  },
+  webButton: {
+    width: "100%",
+    paddingVertical: 14,
+    borderRadius: 24,
+    alignItems: "center",
+  },
+  webButtonText: {
+    color: "#FFF",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  actionButtons: {
+    width: "100%",
+    gap: 12,
+  },
+  catchButton: {
+    width: "100%",
+    paddingVertical: 14,
+    borderRadius: 24,
+    alignItems: "center",
+  },
+  catchButtonText: {
+    color: "#FFF",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  rescanButton: {
+    width: "100%",
+    paddingVertical: 14,
+    borderRadius: 24,
+    borderWidth: 2,
+    alignItems: "center",
+  },
+  rescanButtonText: {
+    fontSize: 16,
+    fontWeight: "bold",
+  },
   cameraContainer: {
     flex: 1,
   },
@@ -644,9 +651,6 @@ const styles = StyleSheet.create({
   detectionName: {
     fontSize: 20,
     fontWeight: "bold",
-  },
-  confidenceText: {
-    fontSize: 12,
   },
   captureButtonContainer: {
     alignItems: "center",
