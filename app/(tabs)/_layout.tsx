@@ -32,15 +32,6 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Hjem",
-          tabBarIcon: ({ color }) => (
-            <IconSymbol size={26} name="house.fill" color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="collection"
-        options={{
           title: "Samling",
           tabBarIcon: ({ color }) => (
             <IconSymbol size={26} name="square.grid.2x2.fill" color={color} />
