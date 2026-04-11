@@ -40,6 +40,6 @@
 - [x] Integrate voice recording into welcome screen
 - [x] Add "Hjem" (Home) tab to navigation with welcome screen
 - [x] Implement live camera feed on Scan screen
-- [x] Add capture button to take photo of trash
-- [x] Display captured image in scan preview
-- [x] Integrate trash type selection with camera flow
+- [x] Refactor: Show scanner overlay directly in camera feed
+- [x] Refactor: Combine capture and catch into single button
+- [x] Remove preview step from camera workflow
