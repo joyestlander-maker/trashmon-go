@@ -68,7 +68,7 @@ export const MONSTER_DATABASE: Omit<TrashMon, "id" | "caughtAt">[] = [
     name: "Sparky",
     type: "electronic",
     rarity: "uncommon",
-    description: "Built from old batteries and wires. Sparky can light up in the dark and loves to tell electric jokes!",
+    description: "Et farligt monster bygget af gamle batterier, kabler og giftige komponenter! Sparky samler miljøgiftigt elektronisk affald og sørger for at det aldrig ender i naturen!",
     imageKey: "sparky",
     xpValue: 35,
   },

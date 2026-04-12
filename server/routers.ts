@@ -59,7 +59,7 @@ Trash type definitions:
 - glass: glass bottles, jars, broken glass, etc.
 - paper: cardboard, paper, newspapers, magazines, etc.
 - plastic: plastic bottles, bags, containers, packaging, etc.
-- electronic: phones, computers, cables, batteries, etc.
+- electronic: batteries, old cables, wires, phones, computers, chargers, circuit boards, hazardous electronic waste, etc.
 - organic: non-animal plant-based waste such as leaves, wood, garden waste, compost, rotten fruits and vegetables, banana peels, apple cores, carrot tops, plant trimmings, etc.
 - medical: pills, syringes, medical waste, etc.
 - food: cooked food leftovers, bread, meat scraps, dairy waste, processed food waste, etc. (NOT raw fruits/vegetables - those are organic)

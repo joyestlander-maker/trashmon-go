@@ -67,3 +67,6 @@
 - [x] Update AI prompt to distinguish non-animal organic from food waste
 - [x] Fix: Old Mossy/Rusty monsters persist in localStorage – added migration to auto-replace with new monsters on load
 - [x] Add Titanox real image for metal/cans detection
+- [x] Add Sparky real image for batteries/hazardous electronic waste
+- [x] Update Sparky description to focus on batteries and hazardous waste
+- [x] Update AI prompt to clarify electronic = batteries, hazardous e-waste
