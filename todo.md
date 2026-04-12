@@ -75,3 +75,4 @@
 - [x] Remove Glitter monster entirely from the game
 - [x] Add Kong Skrald monster for restaffald (general/residual waste)
 - [x] Add textile monster for tekstil (fabric/textile waste)
+- [x] Add Glitter monster for skarpe genstande (sharp/pointy objects)

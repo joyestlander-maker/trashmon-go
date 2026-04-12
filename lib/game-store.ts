@@ -3,7 +3,7 @@ import { createContext, useContext } from "react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "medical" | "food" | "toy" | "residual" | "textile";
+export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "medical" | "food" | "toy" | "residual" | "textile" | "sharp";
 export type Rarity = "common" | "uncommon" | "rare" | "legendary";
 
 export interface TrashMon {
@@ -129,6 +129,14 @@ export const MONSTER_DATABASE: Omit<TrashMon, "id" | "caughtAt">[] = [
     imageKey: "fiberfriend",
     xpValue: 40,
   },
+  {
+    name: "Glitter",
+    type: "sharp",
+    rarity: "rare",
+    description: "Et glitrende monster lavet af skarpe genstande, nale, knive og andre farlige ting! Glitter handler med glans og pryd og omdanner det skarpe til smukt!",
+    imageKey: "glitter",
+    xpValue: 60,
+  },
 ];
 
 // ─── Rarity Config ───────────────────────────────────────────────────────────
@@ -152,6 +160,7 @@ export const TYPE_CONFIG: Record<TrashType, { label: string; emoji: string; colo
   toy: { label: "Legetøj", emoji: "🧸", color: "#E040FB" },
   residual: { label: "Restaffald", emoji: "🗑️", color: "#8D6E63" },
   textile: { label: "Tekstil", emoji: "🧵", color: "#AB47BC" },
+  sharp: { label: "Skarpe Genstande", emoji: "⚠️", color: "#FF6F00" },
 };
 
 // ─── Helper Functions ────────────────────────────────────────────────────────
@@ -292,6 +301,7 @@ export function getMonsterByTrashType(trashType: TrashType): Omit<TrashMon, "id"
     toy: "Toyzilla",
     residual: "Kong Skrald",
     textile: "Fiber Friend",
+    sharp: "Glitter",
   };
 
   const monsterName = typeToMonster[trashType];
