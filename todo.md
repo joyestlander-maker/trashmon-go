@@ -107,3 +107,4 @@
 - [x] Create monster encyclopedia screen showing all monsters with image, name, and category
 - [x] Improve Kong Skrald image - crop better to center the monster
 - [x] Add RubberMon image - crop and integrate rubber trash monster craft
+- [x] Bug: User-generated monster images not displaying when uploading new TrashMon

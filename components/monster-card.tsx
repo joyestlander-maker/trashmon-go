@@ -10,7 +10,8 @@ interface MonsterCardProps {
 
 export function MonsterCard({ monster }: MonsterCardProps) {
   const router = useRouter();
-  const image = getMonsterImage(monster.imageKey);
+  // For UGC monsters, use imageData (base64); otherwise use bundled image
+  const image = monster.imageData ? { uri: monster.imageData } : getMonsterImage(monster.imageKey);
   const placeholderColor = getMonsterPlaceholderColor(monster.imageKey);
   const rarityConfig = RARITY_CONFIG[monster.rarity];
 
