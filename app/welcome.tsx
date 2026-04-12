@@ -12,10 +12,10 @@ import { Platform } from "react-native";
 export default function WelcomeScreen() {
   const router = useRouter();
   const colors = useColors();
-  const { markWelcomeAsSeen } = useGame();
+  const { player: gamePlayer } = useGame();
   const scaleAnim = useRef(new Animated.Value(0.8)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
-  const player = useAudioPlayer(require("@/assets/audio/welcome.mp3"));
+  const audioPlayer = useAudioPlayer(require("@/assets/audio/welcome.mp3"));
   const [isPlaying, setIsPlaying] = useState(false);
 
   const welcomeText = "Velkommen, TrashMon Trainer! Verden er fuld af skrald, men det er ikke nødvendigvis noget dårligt. Den er også fuld af magiske monstre, der venter på at blive fanget. Din mission? Scan de stykker skrald, som du finder i naturen, fang TrashMons og hjælp med at gøre planeten renere.";
@@ -40,16 +40,15 @@ export default function WelcomeScreen() {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
-    await markWelcomeAsSeen();
     router.replace("/(tabs)");
   };
 
   const handlePlayAudio = () => {
     if (isPlaying) {
-      player.pause();
+      audioPlayer.pause();
       setIsPlaying(false);
     } else {
-      player.play();
+      audioPlayer.play();
       setIsPlaying(true);
     }
   };

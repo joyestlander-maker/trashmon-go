@@ -4,7 +4,6 @@ import {
   type PlayerProfile,
   type TrashMon,
   type TrashType,
-  type TradeInReward,
   getDefaultPlayer,
   loadGameState,
   saveGameState,
@@ -12,7 +11,6 @@ import {
   getMonsterByTrashType,
   calculateLevel,
   checkBadges,
-  calculateTradeInReward,
   MILESTONES,
 } from "./game-store";
 
@@ -21,14 +19,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    loadGameState().then((p) => {
-      setPlayer(p);
-      setIsLoaded(true);
-    });
+    const p = loadGameState();
+    setPlayer(p);
+    setIsLoaded(true);
   }, []);
 
-  const refreshPlayer = useCallback(async () => {
-    const p = await loadGameState();
+  const refreshPlayer = useCallback(() => {
+    const p = loadGameState();
     setPlayer(p);
   }, []);
 
@@ -85,31 +82,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return newMonster;
   }, [player]);
 
-  const tradeInMonster = useCallback(async (monsterId: string): Promise<TradeInReward> => {
-    const monsterToTrade = player.collection.find((m) => m.id === monsterId);
-    if (!monsterToTrade) {
-      throw new Error("Monster not found");
-    }
-
-    const reward = calculateTradeInReward(monsterToTrade);
-
-    const updatedPlayer = { ...player };
-    updatedPlayer.collection = updatedPlayer.collection.filter((m) => m.id !== monsterId);
-    updatedPlayer.xp += reward.xpGain;
-    updatedPlayer.coins += reward.coinsGain;
-
-    const levelInfo = calculateLevel(updatedPlayer.xp);
-    updatedPlayer.level = levelInfo.level;
-    updatedPlayer.xpToNextLevel = levelInfo.xpToNextLevel;
-
-    await saveGameState(updatedPlayer);
-    setPlayer(updatedPlayer);
-
-    return reward;
-  }, [player]);
-
-  const checkUGCUnlock = useCallback(async (): Promise<boolean> => {
-    return player.ugcUnlocked;
+  const checkUGCUnlock = useCallback((): boolean => {
+    // UGC unlocked when player has caught 1 monster from each of 11 types
+    return player.collectedTypes.size === 11;
   }, [player]);
 
   const uploadCustomMonster = useCallback(async (monsterData: Omit<TrashMon, "id" | "caughtAt">, imageUri?: string): Promise<TrashMon> => {
@@ -153,13 +128,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     <GameContext.Provider
       value={{
         player,
-        isLoaded,
         catchMonster,
-        tradeInMonster,
-        refreshPlayer,
-        markWelcomeAsSeen,
         uploadCustomMonster,
-        checkUGCUnlock,
       }}
     >
       {children}

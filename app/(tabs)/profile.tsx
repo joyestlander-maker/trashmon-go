@@ -1,24 +1,16 @@
 import { ScrollView, Text, View, StyleSheet } from "react-native";
 import { ScreenContainer } from "@/components/screen-container";
-import { useGame, BADGE_INFO, calculateLevel } from "@/lib/game-store";
+import { useGame, calculateLevel } from "@/lib/game-store";
 import { useColors } from "@/hooks/use-colors";
 import { Image } from "expo-image";
 
 export default function ProfileScreen() {
-  const { player, isLoaded } = useGame();
+  const { player } = useGame();
   const colors = useColors();
-
-  if (!isLoaded) {
-    return (
-      <ScreenContainer className="flex-1 items-center justify-center">
-        <Text className="text-lg text-muted">Indlæser...</Text>
-      </ScreenContainer>
-    );
-  }
 
   const levelInfo = calculateLevel(player.xp);
   const xpProgress = levelInfo.xpToNextLevel > 0
-    ? levelInfo.xpInLevel / levelInfo.xpToNextLevel
+    ? (player.xpToNextLevel - levelInfo.xpToNextLevel) / player.xpToNextLevel
     : 0;
 
   // Fun environmental impact calculations
@@ -59,7 +51,7 @@ export default function ProfileScreen() {
             />
           </View>
           <Text style={[styles.xpDetail, { color: colors.muted }]}>
-            {levelInfo.xpInLevel} / {levelInfo.xpToNextLevel} XP til næste level
+{player.xp} / {player.xpToNextLevel} XP til næste level
           </Text>
         </View>
 
@@ -136,36 +128,7 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* Badges */}
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.cardTitle, { color: colors.foreground }]}>Badges</Text>
-          {Object.entries(BADGE_INFO).map(([key, badge]) => {
-            const earned = player.badges.includes(key);
-            return (
-              <View
-                key={key}
-                style={[styles.badgeRow, !earned && styles.badgeRowLocked]}
-              >
-                <Text style={[styles.badgeIcon, !earned && styles.badgeIconLocked]}>
-                  {earned ? badge.icon : "🔒"}
-                </Text>
-                <View style={styles.badgeTextCol}>
-                  <Text
-                    style={[
-                      styles.badgeName,
-                      { color: earned ? colors.foreground : colors.muted },
-                    ]}
-                  >
-                    {badge.name}
-                  </Text>
-                  <Text style={[styles.badgeDesc, { color: colors.muted }]}>
-                    {badge.description}
-                  </Text>
-                </View>
-              </View>
-            );
-          })}
-        </View>
+
       </ScrollView>
     </ScreenContainer>
   );

@@ -11,23 +11,22 @@ export default function UGCScreen() {
   const colors = useColors();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [monsterName, setMonsterName] = useState("");
-  const [monsterType, setMonsterType] = useState<"plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "medical" | "food" | "toy" | "residual" | "textile" | "sharp">("plastic");
+  const [monsterType, setMonsterType] = useState<"metal" | "sharp" | "toy" | "food" | "paper" | "plastic" | "electronic" | "textile" | "rubber" | "glass" | "residual">("plastic");
   const [description, setDescription] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
   const trashTypes = [
-    { value: "plastic", label: "Plastik", emoji: "🧴" },
     { value: "metal", label: "Metal", emoji: "🔩" },
-    { value: "paper", label: "Papir", emoji: "📄" },
-    { value: "glass", label: "Glas", emoji: "🥤" },
-    { value: "organic", label: "Organisk", emoji: "🌿" },
-    { value: "electronic", label: "Elektronik", emoji: "⚡" },
-    { value: "medical", label: "Medicin", emoji: "💊" },
-    { value: "food", label: "Madaffald", emoji: "🍌" },
+    { value: "sharp", label: "Skarpe Genstande", emoji: "⚠️" },
     { value: "toy", label: "Legetøj", emoji: "🧸" },
-    { value: "residual", label: "Restaffald", emoji: "🗑️" },
+    { value: "food", label: "Madaffald", emoji: "🍌" },
+    { value: "paper", label: "Papir", emoji: "📄" },
+    { value: "plastic", label: "Plastik", emoji: "♻️" },
+    { value: "electronic", label: "Elektronik", emoji: "⚡" },
     { value: "textile", label: "Tekstil", emoji: "🧵" },
-    { value: "sharp", label: "Skarpe", emoji: "⚠️" },
+    { value: "rubber", label: "Gummi", emoji: "🛞" },
+    { value: "glass", label: "Glas", emoji: "💎" },
+    { value: "residual", label: "Restaffald", emoji: "🗑️" },
   ];
 
   const pickImage = async () => {

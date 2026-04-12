@@ -5,16 +5,8 @@ import { useGame } from "@/lib/game-store";
 import { useColors } from "@/hooks/use-colors";
 
 export default function CollectionScreen() {
-  const { player, isLoaded } = useGame();
+  const { player } = useGame();
   const colors = useColors();
-
-  if (!isLoaded) {
-    return (
-      <ScreenContainer className="flex-1 items-center justify-center">
-        <Text className="text-lg text-muted">Indlæser...</Text>
-      </ScreenContainer>
-    );
-  }
 
   const xpProgress = player.xpToNextLevel > 0
     ? Math.min((player.xp % player.xpToNextLevel) / player.xpToNextLevel, 1)

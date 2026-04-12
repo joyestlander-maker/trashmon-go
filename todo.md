@@ -78,3 +78,9 @@
 - [x] Add Glitter monster for skarpe genstande (sharp/pointy objects)
 - [x] Add trash collection milestones (100, 250, 500, 1000, 2500, 5000 pieces) with coin rewards
 - [x] Bug: Custom monster upload not working – fixed useState import, added imageUri parameter, and image-to-base64 conversion
+- [x] Restructure to 11 trash categories: metal, sharp, toy, food, paper, plastic, electronic, textile, rubber, glass, residual
+- [x] Add RubberMon for gummi category
+- [x] Rename Fiber Friend to KludeMon
+- [x] Update UGC unlock: 1 piece from each of 11 categories instead of 10 total pieces
+- [x] Update AI prompt with 11 categories and their descriptions
+- [x] Fixed: Removed trade system, updated GameContextType, fixed all TypeScript errors
