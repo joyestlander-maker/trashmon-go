@@ -199,10 +199,12 @@ const MONSTER_MIGRATIONS: Record<string, string> = {
 };
 
 export function loadGameState(): PlayerProfile {
-  if (typeof window === "undefined") return getDefaultPlayer();
+  // Support both browser (window) and Node.js (global) environments
+  const storage = typeof window !== "undefined" ? window.localStorage : (global as any).localStorage;
+  if (!storage) return getDefaultPlayer();
 
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = storage.getItem(STORAGE_KEY);
     if (!stored) return getDefaultPlayer();
 
     const parsed = JSON.parse(stored);
@@ -241,14 +243,16 @@ export function loadGameState(): PlayerProfile {
 }
 
 export function saveGameState(player: PlayerProfile): void {
-  if (typeof window === "undefined") return;
+  // Support both browser (window) and Node.js (global) environments
+  const storage = typeof window !== "undefined" ? window.localStorage : (global as any).localStorage;
+  if (!storage) return;
 
   try {
     const toSave = {
       ...player,
       collectedTypes: Array.from(player.collectedTypes || []),
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ player: toSave }));
+    storage.setItem(STORAGE_KEY, JSON.stringify({ player: toSave }));
   } catch (error) {
     console.error("Failed to save game state", error);
   }

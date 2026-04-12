@@ -90,3 +90,4 @@
 - [x] Update reward calculation to handle multiple trades at once
 - [x] Fix: Update tab label from "Bytte" to "Aflever skrald"
 - [x] Fix: Restore achievements/badges display on profile screen
+- [x] Bug: Player profile data not persisting – all TrashMons and milestones lost on reload

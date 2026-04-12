@@ -17,14 +17,29 @@ import {
 } from "./game-store";
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
-  const [player, setPlayer] = useState<PlayerProfile>(getDefaultPlayer());
-  const [isLoaded, setIsLoaded] = useState(false);
+  // Initialize with loaded state to prevent race conditions
+  const [player, setPlayer] = useState<PlayerProfile>(() => {
+    // Load immediately on mount to avoid blank state
+    return loadGameState();
+  });
+  const [isLoaded, setIsLoaded] = useState(true);
 
+  // Verify data is still there on mount (safety check for deep links)
   useEffect(() => {
-    const p = loadGameState();
-    setPlayer(p);
+    const savedPlayer = loadGameState();
+    // Only update if the loaded data is different from current state
+    if (JSON.stringify(savedPlayer) !== JSON.stringify(player)) {
+      setPlayer(savedPlayer);
+    }
     setIsLoaded(true);
   }, []);
+
+  // Auto-save whenever player state changes
+  useEffect(() => {
+    if (isLoaded) {
+      saveGameState(player);
+    }
+  }, [player, isLoaded]);
 
   const refreshPlayer = useCallback(() => {
     const p = loadGameState();
@@ -33,8 +48,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   const markWelcomeAsSeen = useCallback(async () => {
     const updatedPlayer = { ...player, hasSeenWelcome: true };
-    await saveGameState(updatedPlayer);
     setPlayer(updatedPlayer);
+    // Auto-save effect will handle persistence
   }, [player]);
 
   const catchMonster = useCallback(async (trashType?: TrashType): Promise<TrashMon> => {
@@ -78,8 +93,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    await saveGameState(updatedPlayer);
     setPlayer(updatedPlayer);
+    // Auto-save effect will handle persistence
 
     return newMonster;
   }, [player]);
@@ -106,8 +121,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     updatedPlayer.level = levelInfo.level;
     updatedPlayer.xpToNextLevel = levelInfo.xpToNextLevel;
 
-    await saveGameState(updatedPlayer);
     setPlayer(updatedPlayer);
+    // Auto-save effect will handle persistence
 
     return reward;
   }, [player]);
@@ -143,8 +158,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const updatedPlayer = { ...player };
     updatedPlayer.userGeneratedMonsters = [...updatedPlayer.userGeneratedMonsters, newMonster];
 
-    await saveGameState(updatedPlayer);
     setPlayer(updatedPlayer);
+    // Auto-save effect will handle persistence
 
     return newMonster;
   }, [player]);
