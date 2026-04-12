@@ -73,7 +73,7 @@ export default function ScanScreen() {
           : asset.uri;
 
         const detectResult = await detectTrashMutation.mutateAsync({
-          imageUrl: imageData,
+          imageBase64: imageData,
         });
 
         if (detectResult.confidence && detectResult.confidence > 0.5) {
