@@ -73,3 +73,4 @@
 - [x] Delete Crystal monster entirely, reassign Crunchy to glass/porcelain/pottery
 - [x] Fix plastic mapping: Plastico should appear instead of Crunchy
 - [x] Remove Glitter monster entirely from the game
+- [x] Add Kong Skrald monster for restaffald (general/residual waste)

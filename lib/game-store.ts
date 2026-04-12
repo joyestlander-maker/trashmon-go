@@ -3,7 +3,7 @@ import { createContext, useContext } from "react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "medical" | "food" | "toy";
+export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "medical" | "food" | "toy" | "residual";
 export type Rarity = "common" | "uncommon" | "rare" | "legendary";
 
 export interface TrashMon {
@@ -113,6 +113,14 @@ export const MONSTER_DATABASE: Omit<TrashMon, "id" | "caughtAt">[] = [
     imageKey: "toyzilla",
     xpValue: 50,
   },
+  {
+    name: "Kong Skrald",
+    type: "residual",
+    rarity: "legendary",
+    description: "Kongen af alt skrald! Kong Skrald er bygget af alt det affald, der ikke passer andre steder. Han hersker over restaffaldet og sørger for at intet går til spilde!",
+    imageKey: "kongskrald",
+    xpValue: 100,
+  },
 ];
 
 // ─── Rarity Config ───────────────────────────────────────────────────────────
@@ -134,6 +142,7 @@ export const TYPE_CONFIG: Record<TrashType, { label: string; emoji: string; colo
   medical: { label: "Medicin", emoji: "💊", color: "#E53935" },
   food: { label: "Madaffald", emoji: "🍌", color: "#FF9800" },
   toy: { label: "Legetøj", emoji: "🧸", color: "#E040FB" },
+  residual: { label: "Restaffald", emoji: "🗑️", color: "#8D6E63" },
 };
 
 // ─── Helper Functions ────────────────────────────────────────────────────────
@@ -272,6 +281,7 @@ export function getMonsterByTrashType(trashType: TrashType): Omit<TrashMon, "id"
     medical: "Medico",
     food: "Gobbler",
     toy: "Toyzilla",
+    residual: "Kong Skrald",
   };
 
   const monsterName = typeToMonster[trashType];
