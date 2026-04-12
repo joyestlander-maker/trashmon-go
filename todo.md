@@ -91,3 +91,7 @@
 - [x] Fix: Update tab label from "Bytte" to "Aflever skrald"
 - [x] Fix: Restore achievements/badges display on profile screen
 - [x] Bug: Player profile data not persisting – all TrashMons and milestones lost on reload
+- [x] Add milestone display on profile screen: show progress toward 1, 10, 25, 50, 100, 250, 500, 1000
+- [x] Add visual progress bars for each milestone threshold
+- [x] Show milestone rewards (coins) when unlocked
+- [x] Update MILESTONES array to include early thresholds (1, 10, 25, 50)

@@ -1,6 +1,6 @@
 import { ScrollView, Text, View, StyleSheet } from "react-native";
 import { ScreenContainer } from "@/components/screen-container";
-import { useGame, calculateLevel } from "@/lib/game-store";
+import { useGame, calculateLevel, MILESTONES } from "@/lib/game-store";
 import { useColors } from "@/hooks/use-colors";
 import { Image } from "expo-image";
 
@@ -83,6 +83,43 @@ export default function ProfileScreen() {
               </Text>
               <Text style={[styles.statLabel, { color: colors.muted }]}>Badges</Text>
             </View>
+          </View>
+        </View>
+
+        {/* Milestones */}
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.foreground }]}>🎯 Milepæle</Text>
+          <View style={styles.milestonesContainer}>
+            {MILESTONES.map((milestone) => {
+              const isUnlocked = player.totalTrashCollected >= milestone.threshold;
+              const progress = Math.min(player.totalTrashCollected / milestone.threshold, 1);
+              return (
+                <View key={milestone.threshold} style={styles.milestoneItem}>
+                  <View style={styles.milestoneHeader}>
+                    <Text style={[styles.milestoneLabel, { color: colors.foreground }]}>
+                      {milestone.label}
+                    </Text>
+                    <Text style={[styles.milestoneReward, { color: isUnlocked ? colors.primary : colors.muted }]}>
+                      +{milestone.reward} 🪙
+                    </Text>
+                  </View>
+                  <View style={[styles.progressBarOuter, { backgroundColor: colors.border }]}>
+                    <View
+                      style={[
+                        styles.progressBarInner,
+                        {
+                          backgroundColor: isUnlocked ? colors.primary : colors.primary + "60",
+                          width: `${Math.max(progress * 100, 2)}%`,
+                        },
+                      ]}
+                    />
+                  </View>
+                  <Text style={[styles.progressText, { color: colors.muted }]}>
+                    {player.totalTrashCollected} / {milestone.threshold}
+                  </Text>
+                </View>
+              );
+            })}
           </View>
         </View>
 
@@ -278,5 +315,36 @@ const styles = StyleSheet.create({
   badgeDesc: {
     fontSize: 12,
     marginTop: 2,
+  },
+  milestonesContainer: {
+    gap: 16,
+  },
+  milestoneItem: {
+    gap: 8,
+  },
+  milestoneHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  milestoneLabel: {
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  milestoneReward: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  progressBarOuter: {
+    height: 8,
+    borderRadius: 4,
+    overflow: "hidden",
+  },
+  progressBarInner: {
+    height: "100%",
+    borderRadius: 4,
+  },
+  progressText: {
+    fontSize: 11,
   },
 });
