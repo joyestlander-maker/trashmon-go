@@ -109,3 +109,4 @@
 - [x] Add RubberMon image - crop and integrate rubber trash monster craft
 - [x] Bug: User-generated monster images not displaying when uploading new TrashMon
 - [x] Remove UGC (user-generated content) functionality - removed ugc.tsx, ugc-unlock.tsx, uploadCustomMonster function
+- [x] Add monster images to trade screen duplicate selection cards (thumbnails)

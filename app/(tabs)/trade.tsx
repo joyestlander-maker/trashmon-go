@@ -5,6 +5,8 @@ import { MonsterCard } from "@/components/monster-card";
 import { useGame } from "@/lib/game-store";
 import { useColors } from "@/hooks/use-colors";
 import * as Haptics from "expo-haptics";
+import { Image } from "react-native";
+import { getMonsterImage } from "@/lib/monster-images";
 
 export default function TradeScreen() {
   const { player, tradeInMonsters } = useGame();
@@ -119,6 +121,22 @@ export default function TradeScreen() {
                         : "border-border bg-surface"
                     }`}
                   >
+                    {/* Monster Image */}
+                    <View className="w-full h-16 bg-muted/20 rounded mb-2 justify-center items-center overflow-hidden">
+                      {monster.imageData ? (
+                        <Image
+                          source={{ uri: monster.imageData }}
+                          className="w-full h-full"
+                          resizeMode="cover"
+                        />
+                      ) : (
+                        <Image
+                          source={getMonsterImage(monster.imageKey) || require("@/assets/images/icon.png")}
+                          className="w-full h-full"
+                          resizeMode="cover"
+                        />
+                      )}
+                    </View>
                     <Text className="text-xs font-bold text-foreground text-center">
                       {monster.name}
                     </Text>
