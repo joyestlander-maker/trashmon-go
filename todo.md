@@ -76,3 +76,4 @@
 - [x] Add Kong Skrald monster for restaffald (general/residual waste)
 - [x] Add textile monster for tekstil (fabric/textile waste)
 - [x] Add Glitter monster for skarpe genstande (sharp/pointy objects)
+- [x] Add trash collection milestones (100, 250, 500, 1000, 2500, 5000 pieces) with coin rewards

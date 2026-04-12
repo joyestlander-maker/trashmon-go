@@ -13,6 +13,7 @@ import {
   calculateLevel,
   checkBadges,
   calculateTradeInReward,
+  MILESTONES,
 } from "./game-store";
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
@@ -57,9 +58,20 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const newBadges = checkBadges(updatedPlayer);
     updatedPlayer.badges = [...updatedPlayer.badges, ...newBadges];
 
+    // Check for trash collection milestones and award coins
+    for (const milestone of MILESTONES) {
+      if (
+        updatedPlayer.totalTrashCollected >= milestone.threshold &&
+        !updatedPlayer.milestonesClaimed.includes(milestone.threshold)
+      ) {
+        updatedPlayer.coins += milestone.reward;
+        updatedPlayer.milestonesClaimed.push(milestone.threshold);
+      }
+    }
+
     // Check for UGC unlock
-    const milestones = [10, 50, 100, 250, 500];
-    for (const milestone of milestones) {
+    const ugcMilestones = [10, 50, 100, 250, 500];
+    for (const milestone of ugcMilestones) {
       if (updatedPlayer.totalTrashCollected === milestone && !updatedPlayer.ugcUnlocked) {
         updatedPlayer.ugcUnlocked = true;
         updatedPlayer.ugcMilestoneReached = milestone;

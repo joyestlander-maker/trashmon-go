@@ -30,6 +30,7 @@ export interface PlayerProfile {
   ugcUnlocked: boolean; // Can user upload custom TrashMons?
   ugcMilestoneReached: number; // Highest milestone reached (10, 50, 100, etc.)
   userGeneratedMonsters: TrashMon[]; // Custom TrashMons uploaded by player
+  milestonesClaimed: number[]; // Milestones already claimed (to avoid duplicate rewards)
 }
 
 export interface GameState {
@@ -167,6 +168,15 @@ export const TYPE_CONFIG: Record<TrashType, { label: string; emoji: string; colo
 
 const STORAGE_KEY = "trashmon_game_state";
 
+export const MILESTONES = [
+  { threshold: 100, reward: 500, label: "100 stk skrald" },
+  { threshold: 250, reward: 1500, label: "250 stk skrald" },
+  { threshold: 500, reward: 3000, label: "500 stk skrald" },
+  { threshold: 1000, reward: 6000, label: "1000 stk skrald" },
+  { threshold: 2500, reward: 15000, label: "2500 stk skrald" },
+  { threshold: 5000, reward: 30000, label: "5000 stk skrald" },
+];
+
 export function getDefaultPlayer(): PlayerProfile {
   return {
     name: "TrashMon Trainer",
@@ -181,6 +191,7 @@ export function getDefaultPlayer(): PlayerProfile {
     ugcUnlocked: false,
     ugcMilestoneReached: 0,
     userGeneratedMonsters: [],
+    milestonesClaimed: [],
   };
 }
 
