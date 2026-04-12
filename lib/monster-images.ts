@@ -15,6 +15,7 @@ export const MONSTER_IMAGES: Record<string, ImageSourcePropType> = {
   kongskrald: require("@/assets/images/monsters/kongskrald.png"),
   fiberfriend: require("@/assets/images/monsters/fiberfriend.png"),
   glitter: require("@/assets/images/monsters/glitter.png"),
+  kludemon: require("@/assets/images/monsters/kludemon.png"),
 };
 
 // Placeholder colors for monsters that don't have real images yet

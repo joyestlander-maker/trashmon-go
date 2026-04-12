@@ -103,3 +103,4 @@
 - [x] Bug: Category mismatch - scanner identifies one category but shows wrong TrashMon (e.g., blomst → organisk but shows Titanox)
 - [x] Bug: "Aflever skrald" (trade/submit) button not working - can select but not submit
 - [x] Improve rubber/gummi detection - add gummihandsker (rubber gloves) and bildæk (car tires) examples to AI prompt
+- [x] Add KludeMon image to assets and image mapping
