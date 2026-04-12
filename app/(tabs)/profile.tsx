@@ -1,6 +1,6 @@
 import { ScrollView, Text, View, StyleSheet } from "react-native";
 import { ScreenContainer } from "@/components/screen-container";
-import { useGame, calculateLevel, MILESTONES } from "@/lib/game-store";
+import { useGame, calculateLevel, MILESTONES, RARITY_MILESTONES, LEVEL_MILESTONES, BADGE_MILESTONES } from "@/lib/game-store";
 import { useColors } from "@/hooks/use-colors";
 import { Image } from "expo-image";
 
@@ -86,9 +86,9 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* Milestones */}
+        {/* Skrald-milepæle */}
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.cardTitle, { color: colors.foreground }]}>🎯 Milepæle</Text>
+          <Text style={[styles.cardTitle, { color: colors.foreground }]}>🎯 Skrald-milepæle</Text>
           <View style={styles.milestonesContainer}>
             {MILESTONES.map((milestone) => {
               const isUnlocked = player.totalTrashCollected >= milestone.threshold;
@@ -116,6 +116,118 @@ export default function ProfileScreen() {
                   </View>
                   <Text style={[styles.progressText, { color: colors.muted }]}>
                     {player.totalTrashCollected} / {milestone.threshold}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Sjældenhed-milepæle */}
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.foreground }]}>💎 Sjældenhed-milepæle</Text>
+          <View style={styles.milestonesContainer}>
+            {RARITY_MILESTONES.map((milestone, idx) => {
+              const rareCount = player.collection.filter((m) => m.rarity === milestone.rarity).length;
+              const isUnlocked = rareCount >= milestone.threshold;
+              const progress = Math.min(rareCount / milestone.threshold, 1);
+              return (
+                <View key={`${milestone.rarity}-${idx}`} style={styles.milestoneItem}>
+                  <View style={styles.milestoneHeader}>
+                    <Text style={[styles.milestoneLabel, { color: colors.foreground }]}>
+                      {milestone.label}
+                    </Text>
+                    <Text style={[styles.milestoneReward, { color: isUnlocked ? colors.primary : colors.muted }]}>
+                      +{milestone.reward} 🪙
+                    </Text>
+                  </View>
+                  <View style={[styles.progressBarOuter, { backgroundColor: colors.border }]}>
+                    <View
+                      style={[
+                        styles.progressBarInner,
+                        {
+                          backgroundColor: isUnlocked ? colors.primary : colors.primary + "60",
+                          width: `${Math.max(progress * 100, 2)}%`,
+                        },
+                      ]}
+                    />
+                  </View>
+                  <Text style={[styles.progressText, { color: colors.muted }]}>
+                    {rareCount} / {milestone.threshold}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Level-milepæle */}
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.foreground }]}>⭐ Level-milepæle</Text>
+          <View style={styles.milestonesContainer}>
+            {LEVEL_MILESTONES.map((milestone) => {
+              const isUnlocked = player.level >= milestone.threshold;
+              const progress = Math.min(player.level / milestone.threshold, 1);
+              return (
+                <View key={milestone.threshold} style={styles.milestoneItem}>
+                  <View style={styles.milestoneHeader}>
+                    <Text style={[styles.milestoneLabel, { color: colors.foreground }]}>
+                      {milestone.label}
+                    </Text>
+                    <Text style={[styles.milestoneReward, { color: isUnlocked ? colors.primary : colors.muted }]}>
+                      +{milestone.reward} 🪙
+                    </Text>
+                  </View>
+                  <View style={[styles.progressBarOuter, { backgroundColor: colors.border }]}>
+                    <View
+                      style={[
+                        styles.progressBarInner,
+                        {
+                          backgroundColor: isUnlocked ? colors.primary : colors.primary + "60",
+                          width: `${Math.max(progress * 100, 2)}%`,
+                        },
+                      ]}
+                    />
+                  </View>
+                  <Text style={[styles.progressText, { color: colors.muted }]}>
+                    Level {player.level} / {milestone.threshold}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Badge-milepæle */}
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.foreground }]}>🏆 Badge-milepæle</Text>
+          <View style={styles.milestonesContainer}>
+            {BADGE_MILESTONES.map((milestone) => {
+              const isUnlocked = player.badges.length >= milestone.threshold;
+              const progress = Math.min(player.badges.length / milestone.threshold, 1);
+              return (
+                <View key={milestone.threshold} style={styles.milestoneItem}>
+                  <View style={styles.milestoneHeader}>
+                    <Text style={[styles.milestoneLabel, { color: colors.foreground }]}>
+                      {milestone.label}
+                    </Text>
+                    <Text style={[styles.milestoneReward, { color: isUnlocked ? colors.primary : colors.muted }]}>
+                      +{milestone.reward} 🪙
+                    </Text>
+                  </View>
+                  <View style={[styles.progressBarOuter, { backgroundColor: colors.border }]}>
+                    <View
+                      style={[
+                        styles.progressBarInner,
+                        {
+                          backgroundColor: isUnlocked ? colors.primary : colors.primary + "60",
+                          width: `${Math.max(progress * 100, 2)}%`,
+                        },
+                      ]}
+                    />
+                  </View>
+                  <Text style={[styles.progressText, { color: colors.muted }]}>
+                    {player.badges.length} / {milestone.threshold}
                   </Text>
                 </View>
               );

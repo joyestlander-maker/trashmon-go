@@ -95,3 +95,7 @@
 - [x] Add visual progress bars for each milestone threshold
 - [x] Show milestone rewards (coins) when unlocked
 - [x] Update MILESTONES array to include early thresholds (1, 10, 25, 50)
+- [x] Add diverse milestone types: legendary catches, rare catches, level milestones, badge milestones
+- [x] Create ACHIEVEMENT_MILESTONES system with different milestone categories
+- [x] Update profile screen to display all milestone types
+- [x] Add milestone progress calculation for each type

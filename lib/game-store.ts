@@ -32,6 +32,9 @@ export interface PlayerProfile {
   userGeneratedMonsters: TrashMon[];
   milestonesClaimed: number[];
   collectedTypes: Set<TrashType>;
+  rareMilestonesClaimed: string[];
+  levelMilestonesClaimed: number[];
+  badgeMilestonesClaimed: number[];
 }
 
 export interface GameState {
@@ -170,6 +173,26 @@ export const MILESTONES = [
   { threshold: 1000, reward: 6000, label: "1000 stk skrald" },
 ];
 
+export const RARITY_MILESTONES = [
+  { threshold: 1, reward: 100, label: "Første sjælden", rarity: "rare" as Rarity },
+  { threshold: 5, reward: 300, label: "5 sjældne monstre", rarity: "rare" as Rarity },
+  { threshold: 10, reward: 500, label: "10 sjældne monstre", rarity: "rare" as Rarity },
+  { threshold: 1, reward: 200, label: "Første legendarisk", rarity: "legendary" as Rarity },
+  { threshold: 3, reward: 800, label: "3 legendariske monstre", rarity: "legendary" as Rarity },
+];
+
+export const LEVEL_MILESTONES = [
+  { threshold: 5, reward: 250, label: "Level 5 Øko-Kriger" },
+  { threshold: 10, reward: 500, label: "Level 10 Øko-Kriger" },
+  { threshold: 15, reward: 1000, label: "Level 15 Øko-Kriger" },
+  { threshold: 20, reward: 2000, label: "Level 20 Øko-Kriger" },
+];
+
+export const BADGE_MILESTONES = [
+  { threshold: 1, reward: 200, label: "Første badge" },
+  { threshold: 3, reward: 500, label: "3 badges" },
+];
+
 export function getDefaultPlayer(): PlayerProfile {
   return {
     name: "TrashMon Trainer",
@@ -186,6 +209,9 @@ export function getDefaultPlayer(): PlayerProfile {
     userGeneratedMonsters: [],
     milestonesClaimed: [],
     collectedTypes: new Set(),
+    rareMilestonesClaimed: [],
+    levelMilestonesClaimed: [],
+    badgeMilestonesClaimed: [],
   };
 }
 
