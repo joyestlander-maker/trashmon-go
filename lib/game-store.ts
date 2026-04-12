@@ -41,14 +41,6 @@ export interface GameState {
 
 export const MONSTER_DATABASE: Omit<TrashMon, "id" | "caughtAt">[] = [
   {
-    name: "Rusty",
-    type: "metal",
-    rarity: "rare",
-    description: "A cheerful metal monster made from old bottle caps and screws. Rusty loves to dance in the rain and never gets tired!",
-    imageKey: "rusty",
-    xpValue: 50,
-  },
-  {
     name: "Glitter",
     type: "mixed",
     rarity: "rare",
@@ -233,16 +225,13 @@ export function rollRandomMonster(): Omit<TrashMon, "id" | "caughtAt"> {
 
 /**
  * Get a specific monster based on trash type.
- * Maps trash types to their signature monsters:
- * - metal + glass → Rusty
- * - paper → Glitter
- * - medical (sharp/hazardous) → Medico
+ * Maps trash types to their signature monsters.
  */
 export function getMonsterByTrashType(trashType: TrashType): Omit<TrashMon, "id" | "caughtAt"> {
   const typeToMonster: Record<TrashType, string> = {
-    metal: "Rusty",
-    glass: "Rusty",
-    paper: "Glitter",
+    metal: "Titanox",
+    glass: "Crystal",
+    paper: "Shredder",
     plastic: "Crunchy",
     electronic: "Sparky",
     organic: "Mossy",

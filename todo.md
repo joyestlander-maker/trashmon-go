@@ -60,3 +60,4 @@
 - [x] Add food waste monster (madaffald) as new TrashMon - Gobbler
 - [x] Add toy monster (legetøj) as new TrashMon - Toyzilla
 - [x] Fix: Toyzilla not appearing when toy is detected – verified code is correct, issue was stale deployed version. Added trim/lowercase sanitization to trashType handling.
+- [x] Remove Rusty monster entirely from the game (keeps appearing as fallback)
