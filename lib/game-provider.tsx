@@ -135,16 +135,22 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     let imageData = "";
     if (imageUri) {
       try {
-        const response = await fetch(imageUri);
-        const blob = await response.blob();
-        const reader = new FileReader();
-        imageData = await new Promise<string>((resolve, reject) => {
-          reader.onloadend = () => resolve(reader.result as string);
-          reader.onerror = reject;
-          reader.readAsDataURL(blob);
-        });
+        if (imageUri.startsWith("data:")) {
+          imageData = imageUri;
+        } else {
+          const response = await fetch(imageUri);
+          const blob = await response.blob();
+          imageData = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+        }
+        console.log("Image converted to base64, length:", imageData.length);
       } catch (error) {
         console.error("Failed to convert image to base64", error);
+        throw new Error(`Image conversion failed: ${error instanceof Error ? error.message : "Unknown error"}`);
       }
     }
 

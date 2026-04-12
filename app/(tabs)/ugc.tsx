@@ -30,15 +30,23 @@ export default function UGCScreen() {
   ];
 
   const pickImage = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
 
-    if (!result.canceled) {
-      setSelectedImage(result.assets[0].uri);
+      console.log("ImagePicker result:", result);
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const uri = result.assets[0].uri;
+        console.log("Selected image URI:", uri);
+        setSelectedImage(uri);
+      }
+    } catch (error) {
+      console.error("Image picker error:", error);
+      Alert.alert("Fejl", "Kunne ikke vælge billede");
     }
   };
 
@@ -76,7 +84,9 @@ export default function UGCScreen() {
       setSelectedImage(null);
       setMonsterType("plastic");
     } catch (error) {
-      Alert.alert("Fejl", "Der skete en fejl ved upload af dit TrashMon");
+      console.error("Upload error:", error);
+      const errorMsg = error instanceof Error ? error.message : "Ukendt fejl";
+      Alert.alert("Fejl", `Der skete en fejl: ${errorMsg}`);
     } finally {
       setIsUploading(false);
     }
