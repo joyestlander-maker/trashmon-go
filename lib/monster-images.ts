@@ -3,7 +3,6 @@ import { ImageSourcePropType } from "react-native";
 // Map imageKey to require() calls for bundled monster images
 // Real TrashMon images provided by the user
 export const MONSTER_IMAGES: Record<string, ImageSourcePropType> = {
-  glitter: require("@/assets/images/monsters/glitter.png"),
   medico: require("@/assets/images/monsters/medico.png"),
   crunchy: require("@/assets/images/monsters/crunchy.png"),
   shredder: require("@/assets/images/monsters/shredder.png"),

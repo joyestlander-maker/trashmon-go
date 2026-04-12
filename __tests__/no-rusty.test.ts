@@ -43,7 +43,7 @@ describe("Rusty removal", () => {
   it("all trash types should map to a valid monster", () => {
     const allTypes: TrashType[] = [
       "plastic", "metal", "paper", "glass", "organic",
-      "electronic", "mixed", "medical", "food", "toy",
+      "electronic", "medical", "food", "toy",
     ];
     for (const type of allTypes) {
       const monster = getMonsterByTrashType(type);

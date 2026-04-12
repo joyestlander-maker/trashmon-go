@@ -72,3 +72,4 @@
 - [x] Update AI prompt to clarify electronic = batteries, hazardous e-waste
 - [x] Delete Crystal monster entirely, reassign Crunchy to glass/porcelain/pottery
 - [x] Fix plastic mapping: Plastico should appear instead of Crunchy
+- [x] Remove Glitter monster entirely from the game

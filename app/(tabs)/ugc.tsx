@@ -11,7 +11,7 @@ export default function UGCScreen() {
   const colors = useColors();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [monsterName, setMonsterName] = useState("");
-  const [monsterType, setMonsterType] = useState<"plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "mixed" | "medical">("plastic");
+  const [monsterType, setMonsterType] = useState<"plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "medical" | "food" | "toy">("plastic");
   const [description, setDescription] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
@@ -22,8 +22,9 @@ export default function UGCScreen() {
     { value: "glass", label: "Glas", emoji: "🥤" },
     { value: "organic", label: "Organisk", emoji: "🌿" },
     { value: "electronic", label: "Elektronik", emoji: "⚡" },
-    { value: "mixed", label: "Blandet", emoji: "🎨" },
     { value: "medical", label: "Medicin", emoji: "💊" },
+    { value: "food", label: "Madaffald", emoji: "🍌" },
+    { value: "toy", label: "Legetøj", emoji: "🧸" },
   ];
 
   const pickImage = async () => {

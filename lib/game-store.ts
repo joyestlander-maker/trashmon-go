@@ -3,7 +3,7 @@ import { createContext, useContext } from "react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "mixed" | "medical" | "food" | "toy";
+export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "medical" | "food" | "toy";
 export type Rarity = "common" | "uncommon" | "rare" | "legendary";
 
 export interface TrashMon {
@@ -40,14 +40,6 @@ export interface GameState {
 // ─── Monster Database ────────────────────────────────────────────────────────
 
 export const MONSTER_DATABASE: Omit<TrashMon, "id" | "caughtAt">[] = [
-  {
-    name: "Glitter",
-    type: "mixed",
-    rarity: "rare",
-    description: "A fancy monster who decorates herself with ribbons and stickers. Glitter believes every piece of trash deserves a second chance to shine!",
-    imageKey: "glitter",
-    xpValue: 50,
-  },
   {
     name: "Crunchy",
     type: "glass",
@@ -139,7 +131,6 @@ export const TYPE_CONFIG: Record<TrashType, { label: string; emoji: string; colo
   glass: { label: "Glas", emoji: "💎", color: "#80DEEA" },
   organic: { label: "Organisk", emoji: "🌿", color: "#66BB6A" },
   electronic: { label: "Elektronik", emoji: "⚡", color: "#FFEE58" },
-  mixed: { label: "Blandet", emoji: "🎨", color: "#CE93D8" },
   medical: { label: "Medicin", emoji: "💊", color: "#E53935" },
   food: { label: "Madaffald", emoji: "🍌", color: "#FF9800" },
   toy: { label: "Legetøj", emoji: "🧸", color: "#E040FB" },
@@ -171,6 +162,7 @@ const MONSTER_MIGRATIONS: Record<string, string> = {
   "Rusty": "Titanox",
   "Mossy": "Mr. Green",
   "Crystal": "Crunchy",
+  "Glitter": "Plastico",
 };
 
 function migrateCollection(player: PlayerProfile): PlayerProfile {
@@ -277,7 +269,6 @@ export function getMonsterByTrashType(trashType: TrashType): Omit<TrashMon, "id"
     plastic: "Plastico",
     electronic: "Sparky",
     organic: "Mr. Green",
-    mixed: "Glitter",
     medical: "Medico",
     food: "Gobbler",
     toy: "Toyzilla",
