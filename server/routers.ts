@@ -49,7 +49,7 @@ export const appRouter = router({
 
 Respond with ONLY a JSON object (no markdown, no explanation) with this exact structure:
 {
-  "trashType": "metal" | "glass" | "paper" | "plastic" | "electronic" | "organic" | "medical" | "food" | "toy" | "residual",
+  "trashType": "metal" | "glass" | "paper" | "plastic" | "electronic" | "organic" | "medical" | "food" | "toy" | "residual" | "textile",
   "confidence": number between 0 and 1,
   "description": "brief description of what you see in Danish"
 }
@@ -65,6 +65,7 @@ Trash type definitions:
 - food: cooked food leftovers, bread, meat scraps, dairy waste, processed food waste, etc. (NOT raw fruits/vegetables - those are organic)
 - toy: broken toys, plastic figures, stuffed animals, toy parts, etc.
 - residual: general waste, mixed trash that doesn't fit other categories, cigarette butts, dirty diapers, dust, vacuum cleaner bags, chewing gum, etc.
+- textile: old clothes, fabric scraps, worn-out textiles, rags, worn-out shoes, fabric waste, etc.
 
 If you cannot identify the trash type with reasonable confidence, set confidence to 0.3 and trashType to the best guess.`;
 

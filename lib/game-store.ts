@@ -3,7 +3,7 @@ import { createContext, useContext } from "react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "medical" | "food" | "toy" | "residual";
+export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "medical" | "food" | "toy" | "residual" | "textile";
 export type Rarity = "common" | "uncommon" | "rare" | "legendary";
 
 export interface TrashMon {
@@ -121,6 +121,14 @@ export const MONSTER_DATABASE: Omit<TrashMon, "id" | "caughtAt">[] = [
     imageKey: "kongskrald",
     xpValue: 100,
   },
+  {
+    name: "Fiber Friend",
+    type: "textile",
+    rarity: "uncommon",
+    description: "Et venligt monster lavet af gamle klaeder, toj og tekstiler! Fiber Friend elsker at genbruge stof og gore det til noget nyt og smukt!",
+    imageKey: "fiberfriend",
+    xpValue: 40,
+  },
 ];
 
 // ─── Rarity Config ───────────────────────────────────────────────────────────
@@ -143,6 +151,7 @@ export const TYPE_CONFIG: Record<TrashType, { label: string; emoji: string; colo
   food: { label: "Madaffald", emoji: "🍌", color: "#FF9800" },
   toy: { label: "Legetøj", emoji: "🧸", color: "#E040FB" },
   residual: { label: "Restaffald", emoji: "🗑️", color: "#8D6E63" },
+  textile: { label: "Tekstil", emoji: "🧵", color: "#AB47BC" },
 };
 
 // ─── Helper Functions ────────────────────────────────────────────────────────
@@ -282,6 +291,7 @@ export function getMonsterByTrashType(trashType: TrashType): Omit<TrashMon, "id"
     food: "Gobbler",
     toy: "Toyzilla",
     residual: "Kong Skrald",
+    textile: "Fiber Friend",
   };
 
   const monsterName = typeToMonster[trashType];
