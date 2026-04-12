@@ -11,7 +11,7 @@ export default function UGCScreen() {
   const colors = useColors();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [monsterName, setMonsterName] = useState("");
-  const [monsterType, setMonsterType] = useState<"plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "medical" | "food" | "toy">("plastic");
+  const [monsterType, setMonsterType] = useState<"plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "medical" | "food" | "toy" | "residual" | "textile" | "sharp">("plastic");
   const [description, setDescription] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
@@ -25,6 +25,9 @@ export default function UGCScreen() {
     { value: "medical", label: "Medicin", emoji: "💊" },
     { value: "food", label: "Madaffald", emoji: "🍌" },
     { value: "toy", label: "Legetøj", emoji: "🧸" },
+    { value: "residual", label: "Restaffald", emoji: "🗑️" },
+    { value: "textile", label: "Tekstil", emoji: "🧵" },
+    { value: "sharp", label: "Skarpe", emoji: "⚠️" },
   ];
 
   const pickImage = async () => {
@@ -56,19 +59,23 @@ export default function UGCScreen() {
 
     setIsUploading(true);
     try {
-      await uploadCustomMonster({
-        name: monsterName.trim(),
-        type: monsterType,
-        rarity: "common",
-        description: description.trim(),
-        imageKey: `ugc-${Date.now()}`,
-        xpValue: 25,
-      });
+      await uploadCustomMonster(
+        {
+          name: monsterName.trim(),
+          type: monsterType,
+          rarity: "common",
+          description: description.trim(),
+          imageKey: `ugc-${Date.now()}`,
+          xpValue: 25,
+        },
+        selectedImage
+      );
 
       Alert.alert("Succes! 🎉", "Dit TrashMon er nu en del af spillet!");
       setMonsterName("");
       setDescription("");
       setSelectedImage(null);
+      setMonsterType("plastic");
     } catch (error) {
       Alert.alert("Fejl", "Der skete en fejl ved upload af dit TrashMon");
     } finally {

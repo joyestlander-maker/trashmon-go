@@ -15,6 +15,7 @@ export interface TrashMon {
   imageKey: string; // key to look up the image in MONSTER_IMAGES
   caughtAt: string; // ISO date string
   xpValue: number;
+  imageData?: string; // Base64 image data for UGC monsters
 }
 
 export interface PlayerProfile {
@@ -426,7 +427,7 @@ export interface GameContextType {
   tradeInMonster: (monsterId: string) => Promise<TradeInReward>;
   refreshPlayer: () => Promise<void>;
   markWelcomeAsSeen: () => Promise<void>;
-  uploadCustomMonster: (monster: Omit<TrashMon, "id" | "caughtAt">) => Promise<TrashMon>;
+  uploadCustomMonster: (monster: Omit<TrashMon, "id" | "caughtAt">, imageUri?: string) => Promise<TrashMon>;
   checkUGCUnlock: () => Promise<boolean>;
 }
 

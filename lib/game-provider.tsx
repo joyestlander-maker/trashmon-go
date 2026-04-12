@@ -112,15 +112,32 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return player.ugcUnlocked;
   }, [player]);
 
-  const uploadCustomMonster = useCallback(async (monsterData: Omit<TrashMon, "id" | "caughtAt">): Promise<TrashMon> => {
+  const uploadCustomMonster = useCallback(async (monsterData: Omit<TrashMon, "id" | "caughtAt">, imageUri?: string): Promise<TrashMon> => {
     if (!player.ugcUnlocked) {
       throw new Error("UGC not unlocked yet");
+    }
+
+    let imageData = "";
+    if (imageUri) {
+      try {
+        const response = await fetch(imageUri);
+        const blob = await response.blob();
+        const reader = new FileReader();
+        imageData = await new Promise<string>((resolve, reject) => {
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      } catch (error) {
+        console.error("Failed to convert image to base64", error);
+      }
     }
 
     const newMonster: TrashMon = {
       ...monsterData,
       id: `ugc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       caughtAt: new Date().toISOString(),
+      imageData,
     };
 
     const updatedPlayer = { ...player };

@@ -77,3 +77,4 @@
 - [x] Add textile monster for tekstil (fabric/textile waste)
 - [x] Add Glitter monster for skarpe genstande (sharp/pointy objects)
 - [x] Add trash collection milestones (100, 250, 500, 1000, 2500, 5000 pieces) with coin rewards
+- [x] Bug: Custom monster upload not working – fixed useState import, added imageUri parameter, and image-to-base64 conversion
