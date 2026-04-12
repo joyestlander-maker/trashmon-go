@@ -57,3 +57,5 @@
 - [x] Replace Crunchy monster placeholder with user-provided image
 - [x] Replace Shredder monster placeholder with user-provided image
 - [x] Fix AI image analysis stuck on 'Analyserer billede...'
+- [x] Add food waste monster (madaffald) as new TrashMon - Gobbler
+- [x] Add toy monster (legetøj) as new TrashMon - Toyzilla

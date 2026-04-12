@@ -3,7 +3,7 @@ import { createContext, useContext } from "react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "mixed" | "medical";
+export type TrashType = "plastic" | "metal" | "paper" | "glass" | "organic" | "electronic" | "mixed" | "medical" | "food" | "toy";
 export type Rarity = "common" | "uncommon" | "rare" | "legendary";
 
 export interface TrashMon {
@@ -112,6 +112,22 @@ export const MONSTER_DATABASE: Omit<TrashMon, "id" | "caughtAt">[] = [
     imageKey: "medico",
     xpValue: 60,
   },
+  {
+    name: "Gobbler",
+    type: "food",
+    rarity: "uncommon",
+    description: "Et vildt madaffaldsmonster lavet af rådne bananer, æbler og gulerødder! Gobbler elsker at kompostere og omdanne madrester til næring for jorden!",
+    imageKey: "gobbler",
+    xpValue: 35,
+  },
+  {
+    name: "Toyzilla",
+    type: "toy",
+    rarity: "rare",
+    description: "Et mægtigt monster bygget af kasseret legetøj og plastikdinosaurer! Toyzilla samler alle de glemte legetøjsvenner og giver dem nyt liv!",
+    imageKey: "toyzilla",
+    xpValue: 50,
+  },
 ];
 
 // ─── Rarity Config ───────────────────────────────────────────────────────────
@@ -132,6 +148,8 @@ export const TYPE_CONFIG: Record<TrashType, { label: string; emoji: string; colo
   electronic: { label: "Elektronik", emoji: "⚡", color: "#FFEE58" },
   mixed: { label: "Blandet", emoji: "🎨", color: "#CE93D8" },
   medical: { label: "Medicin", emoji: "💊", color: "#E53935" },
+  food: { label: "Madaffald", emoji: "🍌", color: "#FF9800" },
+  toy: { label: "Legetøj", emoji: "🧸", color: "#E040FB" },
 };
 
 // ─── Helper Functions ────────────────────────────────────────────────────────
@@ -230,6 +248,8 @@ export function getMonsterByTrashType(trashType: TrashType): Omit<TrashMon, "id"
     organic: "Mossy",
     mixed: "Glitter",
     medical: "Medico",
+    food: "Gobbler",
+    toy: "Toyzilla",
   };
 
   const monsterName = typeToMonster[trashType];

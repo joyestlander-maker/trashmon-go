@@ -49,7 +49,7 @@ export const appRouter = router({
 
 Respond with ONLY a JSON object (no markdown, no explanation) with this exact structure:
 {
-  "trashType": "metal" | "glass" | "paper" | "plastic" | "electronic" | "organic" | "medical",
+  "trashType": "metal" | "glass" | "paper" | "plastic" | "electronic" | "organic" | "medical" | "food" | "toy",
   "confidence": number between 0 and 1,
   "description": "brief description of what you see in Danish"
 }
@@ -60,8 +60,10 @@ Trash type definitions:
 - paper: cardboard, paper, newspapers, magazines, etc.
 - plastic: plastic bottles, bags, containers, packaging, etc.
 - electronic: phones, computers, cables, batteries, etc.
-- organic: food waste, leaves, wood, compost, etc.
+- organic: leaves, wood, garden waste, compost, etc.
 - medical: pills, syringes, medical waste, etc.
+- food: food waste, fruit peels, vegetable scraps, leftovers, rotten food, etc.
+- toy: broken toys, plastic figures, stuffed animals, toy parts, etc.
 
 If you cannot identify the trash type with reasonable confidence, set confidence to 0.3 and trashType to the best guess.`;
 

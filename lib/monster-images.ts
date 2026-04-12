@@ -8,6 +8,8 @@ export const MONSTER_IMAGES: Record<string, ImageSourcePropType> = {
   medico: require("@/assets/images/monsters/medico.png"),
   crunchy: require("@/assets/images/monsters/crunchy.png"),
   shredder: require("@/assets/images/monsters/shredder.png"),
+  gobbler: require("@/assets/images/monsters/gobbler.png"),
+  toyzilla: require("@/assets/images/monsters/toyzilla.png"),
 };
 
 // Placeholder colors for monsters that don't have real images yet
