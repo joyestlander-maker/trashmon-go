@@ -59,3 +59,4 @@
 - [x] Fix AI image analysis stuck on 'Analyserer billede...'
 - [x] Add food waste monster (madaffald) as new TrashMon - Gobbler
 - [x] Add toy monster (legetøj) as new TrashMon - Toyzilla
+- [x] Fix: Toyzilla not appearing when toy is detected – verified code is correct, issue was stale deployed version. Added trim/lowercase sanitization to trashType handling.

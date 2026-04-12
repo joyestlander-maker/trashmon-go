@@ -254,7 +254,12 @@ export function getMonsterByTrashType(trashType: TrashType): Omit<TrashMon, "id"
 
   const monsterName = typeToMonster[trashType];
   const monster = MONSTER_DATABASE.find((m) => m.name === monsterName);
-  return monster || MONSTER_DATABASE[0];
+  if (!monster) {
+    // Fallback: try finding by type directly
+    const byType = MONSTER_DATABASE.find((m) => m.type === trashType);
+    return byType || MONSTER_DATABASE[0];
+  }
+  return monster;
 }
 
 export function checkBadges(player: PlayerProfile): string[] {

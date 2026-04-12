@@ -97,8 +97,9 @@ If you cannot identify the trash type with reasonable confidence, set confidence
 
           const contentStr = typeof content === "string" ? content : JSON.stringify(content);
           const result = JSON.parse(contentStr);
+          const detectedType = (result.trashType || "paper").trim().toLowerCase();
           return {
-            trashType: result.trashType || "paper",
+            trashType: detectedType,
             confidence: result.confidence || 0.3,
             description: result.description || "Ukendt materiale",
           };

@@ -77,8 +77,9 @@ export default function ScanScreen() {
         });
 
         if (detectResult.confidence && detectResult.confidence > 0.5) {
+          const cleanType = (detectResult.trashType || "paper").trim().toLowerCase() as TrashType;
           setDetection({
-            trashType: detectResult.trashType as TrashType,
+            trashType: cleanType,
             confidence: detectResult.confidence,
           });
           setScanState("detected");
