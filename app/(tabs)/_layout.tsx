@@ -92,15 +92,6 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="ugc"
-        options={{
-          title: "Opret",
-          tabBarIcon: ({ color }) => (
-            <IconSymbol size={26} name="pencil.and.scribble" color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="profile"
         options={{
           title: "Profil",

@@ -396,10 +396,6 @@ export interface TradeInReward {
 export interface GameContextType {
   player: PlayerProfile;
   catchMonster: (trashType?: TrashType) => Promise<TrashMon>;
-  uploadCustomMonster: (
-    monsterData: Omit<TrashMon, "id" | "caughtAt">,
-    imageUri?: string
-  ) => Promise<TrashMon>;
   tradeInMonsters: (monsterIds: string[]) => Promise<TradeInReward>;
 }
 

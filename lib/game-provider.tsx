@@ -83,25 +83,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    // Check for UGC unlock
-    const ugcMilestones = [10, 50, 100, 250, 500];
-    for (const milestone of ugcMilestones) {
-      if (updatedPlayer.totalTrashCollected === milestone && !updatedPlayer.ugcUnlocked) {
-        updatedPlayer.ugcUnlocked = true;
-        updatedPlayer.ugcMilestoneReached = milestone;
-        break;
-      }
-    }
-
     setPlayer(updatedPlayer);
     // Auto-save effect will handle persistence
 
     return newMonster;
-  }, [player]);
-
-  const checkUGCUnlock = useCallback((): boolean => {
-    // UGC unlocked when player has caught 1 monster from each of 11 types
-    return player.collectedTypes.size === 11;
   }, [player]);
 
   const tradeInMonsters = useCallback(async (monsterIds: string[]): Promise<TradeInReward> => {
@@ -127,55 +112,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return reward;
   }, [player]);
 
-  const uploadCustomMonster = useCallback(async (monsterData: Omit<TrashMon, "id" | "caughtAt">, imageUri?: string): Promise<TrashMon> => {
-    if (!player.ugcUnlocked) {
-      throw new Error("UGC not unlocked yet");
-    }
-
-    let imageData = "";
-    if (imageUri) {
-      try {
-        if (imageUri.startsWith("data:")) {
-          imageData = imageUri;
-        } else {
-          const response = await fetch(imageUri);
-          const blob = await response.blob();
-          imageData = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onloadend = () => resolve(reader.result as string);
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-          });
-        }
-        console.log("Image converted to base64, length:", imageData.length);
-      } catch (error) {
-        console.error("Failed to convert image to base64", error);
-        throw new Error(`Image conversion failed: ${error instanceof Error ? error.message : "Unknown error"}`);
-      }
-    }
-
-    const newMonster: TrashMon = {
-      ...monsterData,
-      id: `ugc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      caughtAt: new Date().toISOString(),
-      imageData,
-    };
-
-    const updatedPlayer = { ...player };
-    updatedPlayer.userGeneratedMonsters = [...updatedPlayer.userGeneratedMonsters, newMonster];
-
-    setPlayer(updatedPlayer);
-    // Auto-save effect will handle persistence
-
-    return newMonster;
-  }, [player]);
 
   return (
     <GameContext.Provider
       value={{
         player,
         catchMonster,
-        uploadCustomMonster,
         tradeInMonsters,
       }}
     >

@@ -108,3 +108,4 @@
 - [x] Improve Kong Skrald image - crop better to center the monster
 - [x] Add RubberMon image - crop and integrate rubber trash monster craft
 - [x] Bug: User-generated monster images not displaying when uploading new TrashMon
+- [x] Remove UGC (user-generated content) functionality - removed ugc.tsx, ugc-unlock.tsx, uploadCustomMonster function
