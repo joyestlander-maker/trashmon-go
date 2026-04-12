@@ -165,11 +165,51 @@ export function getDefaultPlayer(): PlayerProfile {
   };
 }
 
+// Migration map: old monster names/imageKeys → replacement from current MONSTER_DATABASE
+const MONSTER_MIGRATIONS: Record<string, string> = {
+  "Rusty": "Titanox",
+  "Mossy": "Mr. Green",
+};
+
+function migrateCollection(player: PlayerProfile): PlayerProfile {
+  let changed = false;
+  const migratedCollection = player.collection.map((m) => {
+    const replacement = MONSTER_MIGRATIONS[m.name];
+    if (replacement) {
+      const newTemplate = MONSTER_DATABASE.find((t) => t.name === replacement);
+      if (newTemplate) {
+        changed = true;
+        return {
+          ...m,
+          name: newTemplate.name,
+          type: newTemplate.type,
+          rarity: newTemplate.rarity,
+          description: newTemplate.description,
+          imageKey: newTemplate.imageKey,
+          xpValue: newTemplate.xpValue,
+        };
+      }
+    }
+    return m;
+  });
+
+  if (changed) {
+    return { ...player, collection: migratedCollection };
+  }
+  return player;
+}
+
 export async function loadGameState(): Promise<PlayerProfile> {
   try {
     const data = await AsyncStorage.getItem(STORAGE_KEY);
     if (data) {
-      return JSON.parse(data) as PlayerProfile;
+      const player = JSON.parse(data) as PlayerProfile;
+      const migrated = migrateCollection(player);
+      // Save migrated data back if changes were made
+      if (migrated !== player) {
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      }
+      return migrated;
     }
   } catch (e) {
     console.error("Failed to load game state:", e);

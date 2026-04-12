@@ -65,3 +65,4 @@
 - [x] Copy Mr. Green image to assets
 - [x] Update monster database, image mapping, and type mapping
 - [x] Update AI prompt to distinguish non-animal organic from food waste
+- [x] Fix: Old Mossy/Rusty monsters persist in localStorage – added migration to auto-replace with new monsters on load
