@@ -99,3 +99,4 @@
 - [x] Create ACHIEVEMENT_MILESTONES system with different milestone categories
 - [x] Update profile screen to display all milestone types
 - [x] Add milestone progress calculation for each type
+- [x] Change environmental impact display from kg to stk (pieces)

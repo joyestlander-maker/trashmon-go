@@ -14,7 +14,7 @@ export default function ProfileScreen() {
     : 0;
 
   // Fun environmental impact calculations
-  const trashWeightKg = (player.totalTrashCollected * 0.15).toFixed(1);
+  const trashPiecesCollected = player.totalTrashCollected;
   const fishSaved = Math.floor(player.totalTrashCollected * 0.3);
   const treesHelped = (player.totalTrashCollected * 0.01).toFixed(2);
 
@@ -266,7 +266,7 @@ export default function ProfileScreen() {
               <Text style={styles.impactIcon}>⚖️</Text>
               <View style={styles.impactTextCol}>
                 <Text style={[styles.impactValue, { color: colors.foreground }]}>
-                  {trashWeightKg} kg skrald fjernet
+                  {trashPiecesCollected} stk skrald fjernet
                 </Text>
                 <Text style={[styles.impactDesc, { color: colors.muted }]}>
                   Det er som at rydde en hel legeplads!
