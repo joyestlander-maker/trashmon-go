@@ -77,7 +77,25 @@ export default function ScanScreen() {
         });
 
         if (detectResult.confidence && detectResult.confidence > 0.5) {
-          const cleanType = (detectResult.trashType || "paper").trim().toLowerCase() as TrashType;
+          let cleanType = (detectResult.trashType || "paper").trim().toLowerCase();
+          // Normalize AI responses to valid trash types
+          const typeMapping: Record<string, TrashType> = {
+            "organic": "organic",
+            "medical": "medical",
+            "metal": "metal",
+            "sharp": "sharp",
+            "toy": "toy",
+            "food": "food",
+            "paper": "paper",
+            "plastic": "plastic",
+            "electronic": "electronic",
+            "textile": "textile",
+            "rubber": "rubber",
+            "glass": "glass",
+            "residual": "residual",
+          };
+          const normalizedType = typeMapping[cleanType] || "paper";
+          cleanType = normalizedType as TrashType;
           setDetection({
             trashType: cleanType,
             confidence: detectResult.confidence,

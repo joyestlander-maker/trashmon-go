@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-export type TrashType = "metal" | "sharp" | "toy" | "food" | "paper" | "plastic" | "electronic" | "textile" | "rubber" | "glass" | "residual";
+export type TrashType = "metal" | "sharp" | "toy" | "food" | "paper" | "plastic" | "electronic" | "textile" | "rubber" | "glass" | "residual" | "organic" | "medical";
 export type Rarity = "common" | "uncommon" | "rare" | "legendary";
 
 export interface TrashMon {
@@ -156,6 +156,8 @@ export const TYPE_CONFIG: Record<TrashType, { label: string; emoji: string; colo
   rubber: { label: "Gummi", emoji: "🛞", color: "#424242" },
   glass: { label: "Glas", emoji: "💎", color: "#80DEEA" },
   residual: { label: "Restaffald", emoji: "🗑️", color: "#8D6E63" },
+  organic: { label: "Organisk", emoji: "🍃", color: "#4CAF50" },
+  medical: { label: "Medicinsk", emoji: "⚕️", color: "#F44336" },
 };
 
 // ─── Helper Functions ────────────────────────────────────────────────────────
@@ -299,6 +301,8 @@ export function getMonsterByTrashType(trashType: TrashType): Omit<TrashMon, "id"
     rubber: "RubberMon",
     glass: "Crunchy",
     residual: "Kong Skrald",
+    organic: "Mr. Green",
+    medical: "Sparky",
   };
 
   const monsterName = typeToMonster[trashType];

@@ -100,3 +100,4 @@
 - [x] Update profile screen to display all milestone types
 - [x] Add milestone progress calculation for each type
 - [x] Change environmental impact display from kg to stk (pieces)
+- [x] Bug: Category mismatch - scanner identifies one category but shows wrong TrashMon (e.g., blomst → organisk but shows Titanox)
