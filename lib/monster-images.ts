@@ -16,10 +16,12 @@ export const MONSTER_IMAGES: Record<string, ImageSourcePropType> = {
   fiberfriend: require("@/assets/images/monsters/fiberfriend.png"),
   glitter: require("@/assets/images/monsters/glitter.png"),
   kludemon: require("@/assets/images/monsters/kludemon.png"),
+  rubbermon: require("@/assets/images/monsters/rubbermon.png"),
 };
 
 // Placeholder colors for monsters that don't have real images yet
 export const MONSTER_PLACEHOLDER_COLORS: Record<string, string> = {
+  // No more placeholders needed - all monsters have real images!
 };
 
 export function getMonsterImage(imageKey: string): ImageSourcePropType | null {
