@@ -12,11 +12,11 @@ export const MONSTER_IMAGES: Record<string, ImageSourcePropType> = {
   mrgreen: require("@/assets/images/monsters/mrgreen.png"),
   titanox: require("@/assets/images/monsters/titanox.png"),
   sparky: require("@/assets/images/monsters/sparky.png"),
+  plastico: require("@/assets/images/monsters/plastico.png"),
 };
 
 // Placeholder colors for monsters that don't have real images yet
 export const MONSTER_PLACEHOLDER_COLORS: Record<string, string> = {
-  crystal: "#80DEEA",
 };
 
 export function getMonsterImage(imageKey: string): ImageSourcePropType | null {

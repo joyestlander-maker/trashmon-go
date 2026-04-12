@@ -56,7 +56,7 @@ Respond with ONLY a JSON object (no markdown, no explanation) with this exact st
 
 Trash type definitions:
 - metal: metal cans, aluminum foil, metal scraps, etc.
-- glass: glass bottles, jars, broken glass, etc.
+- glass: glass bottles, jars, broken glass, porcelain, pottery shards, ceramic pieces, etc.
 - paper: cardboard, paper, newspapers, magazines, etc.
 - plastic: plastic bottles, bags, containers, packaging, etc.
 - electronic: batteries, old cables, wires, phones, computers, chargers, circuit boards, hazardous electronic waste, etc.

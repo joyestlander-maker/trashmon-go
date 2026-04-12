@@ -18,10 +18,16 @@ describe("Rusty removal", () => {
     expect(monster.name).not.toBe("Rusty");
   });
 
-  it("glass type should return Crystal, not Rusty", () => {
+  it("glass type should return Crunchy, not Rusty or Crystal", () => {
     const monster = getMonsterByTrashType("glass");
-    expect(monster.name).toBe("Crystal");
+    expect(monster.name).toBe("Crunchy");
     expect(monster.name).not.toBe("Rusty");
+    expect(monster.name).not.toBe("Crystal");
+  });
+
+  it("plastic type should return Plastico", () => {
+    const monster = getMonsterByTrashType("plastic");
+    expect(monster.name).toBe("Plastico");
   });
 
   it("toy type should return Toyzilla", () => {

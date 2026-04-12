@@ -50,10 +50,18 @@ export const MONSTER_DATABASE: Omit<TrashMon, "id" | "caughtAt">[] = [
   },
   {
     name: "Crunchy",
+    type: "glass",
+    rarity: "common",
+    description: "Et knasende monster lavet af glasskår, porcelæn og potteskår! Crunchy elsker at samle alt det skarpe og knuste og omdanne det til noget smukt!",
+    imageKey: "crunchy",
+    xpValue: 20,
+  },
+  {
+    name: "Plastico",
     type: "plastic",
     rarity: "common",
-    description: "Made entirely from crushed plastic bottles. Crunchy makes a satisfying sound when he walks and loves to recycle!",
-    imageKey: "crunchy",
+    description: "Et sejt monster bygget af plastikflasker, poser og emballage! Plastico sørger for at plastik aldrig ender i havet!",
+    imageKey: "plastico",
     xpValue: 20,
   },
   {
@@ -80,14 +88,7 @@ export const MONSTER_DATABASE: Omit<TrashMon, "id" | "caughtAt">[] = [
     imageKey: "mrgreen",
     xpValue: 35,
   },
-  {
-    name: "Crystal",
-    type: "glass",
-    rarity: "uncommon",
-    description: "Made from colorful glass shards that sparkle in the sunlight. Crystal sings beautiful melodies when the wind blows!",
-    imageKey: "crystal",
-    xpValue: 35,
-  },
+
   {
     name: "Titanox",
     type: "metal",
@@ -169,6 +170,7 @@ export function getDefaultPlayer(): PlayerProfile {
 const MONSTER_MIGRATIONS: Record<string, string> = {
   "Rusty": "Titanox",
   "Mossy": "Mr. Green",
+  "Crystal": "Crunchy",
 };
 
 function migrateCollection(player: PlayerProfile): PlayerProfile {
@@ -270,9 +272,9 @@ export function rollRandomMonster(): Omit<TrashMon, "id" | "caughtAt"> {
 export function getMonsterByTrashType(trashType: TrashType): Omit<TrashMon, "id" | "caughtAt"> {
   const typeToMonster: Record<TrashType, string> = {
     metal: "Titanox",
-    glass: "Crystal",
+    glass: "Crunchy",
     paper: "Shredder",
-    plastic: "Crunchy",
+    plastic: "Plastico",
     electronic: "Sparky",
     organic: "Mr. Green",
     mixed: "Glitter",

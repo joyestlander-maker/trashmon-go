@@ -70,3 +70,5 @@
 - [x] Add Sparky real image for batteries/hazardous electronic waste
 - [x] Update Sparky description to focus on batteries and hazardous waste
 - [x] Update AI prompt to clarify electronic = batteries, hazardous e-waste
+- [x] Delete Crystal monster entirely, reassign Crunchy to glass/porcelain/pottery
+- [x] Fix plastic mapping: Plastico should appear instead of Crunchy
