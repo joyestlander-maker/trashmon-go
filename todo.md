@@ -101,3 +101,4 @@
 - [x] Add milestone progress calculation for each type
 - [x] Change environmental impact display from kg to stk (pieces)
 - [x] Bug: Category mismatch - scanner identifies one category but shows wrong TrashMon (e.g., blomst → organisk but shows Titanox)
+- [x] Bug: "Aflever skrald" (trade/submit) button not working - can select but not submit

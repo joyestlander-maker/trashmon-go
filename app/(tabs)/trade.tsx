@@ -140,12 +140,15 @@ export default function TradeScreen() {
             disabled={selectedIds.size === 0 || isTrading}
             style={({ pressed }) => [
               {
+                backgroundColor: colors.primary,
+                paddingVertical: 16,
+                borderRadius: 9999,
+                marginTop: 16,
                 opacity: selectedIds.size === 0 || isTrading ? 0.5 : pressed ? 0.8 : 1,
               },
             ]}
-            className="bg-primary py-4 rounded-full mt-4"
           >
-            <Text className="text-center font-bold text-background text-lg">
+            <Text style={{ color: colors.background, fontWeight: "bold", fontSize: 18, textAlign: "center" }}>
               {isTrading ? "Aflever..." : `Aflever (${selectedIds.size})`}
             </Text>
           </Pressable>
