@@ -4,6 +4,7 @@ import {
   type PlayerProfile,
   type TrashMon,
   type TrashType,
+  type TradeInReward,
   getDefaultPlayer,
   loadGameState,
   saveGameState,
@@ -11,6 +12,7 @@ import {
   getMonsterByTrashType,
   calculateLevel,
   checkBadges,
+  calculateTradeInReward,
   MILESTONES,
 } from "./game-store";
 
@@ -87,6 +89,29 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return player.collectedTypes.size === 11;
   }, [player]);
 
+  const tradeInMonsters = useCallback(async (monsterIds: string[]): Promise<TradeInReward> => {
+    const monstersToTrade = player.collection.filter((m) => monsterIds.includes(m.id));
+    if (monstersToTrade.length === 0) {
+      throw new Error("No monsters selected for trade");
+    }
+
+    const reward = calculateTradeInReward(monstersToTrade);
+
+    const updatedPlayer = { ...player };
+    updatedPlayer.collection = updatedPlayer.collection.filter((m) => !monsterIds.includes(m.id));
+    updatedPlayer.xp += reward.xpGain;
+    updatedPlayer.coins += reward.coinsGain;
+
+    const levelInfo = calculateLevel(updatedPlayer.xp);
+    updatedPlayer.level = levelInfo.level;
+    updatedPlayer.xpToNextLevel = levelInfo.xpToNextLevel;
+
+    await saveGameState(updatedPlayer);
+    setPlayer(updatedPlayer);
+
+    return reward;
+  }, [player]);
+
   const uploadCustomMonster = useCallback(async (monsterData: Omit<TrashMon, "id" | "caughtAt">, imageUri?: string): Promise<TrashMon> => {
     if (!player.ugcUnlocked) {
       throw new Error("UGC not unlocked yet");
@@ -130,6 +155,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         player,
         catchMonster,
         uploadCustomMonster,
+        tradeInMonsters,
       }}
     >
       {children}

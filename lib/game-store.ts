@@ -330,7 +330,32 @@ export function checkBadges(player: PlayerProfile): string[] {
   return newBadges;
 }
 
+export function getTradeableMonsters(collection: TrashMon[]): TrashMon[] {
+  const typeCount: Record<string, number> = {};
+  collection.forEach((m) => {
+    typeCount[m.type] = (typeCount[m.type] || 0) + 1;
+  });
+  return collection.filter((m) => typeCount[m.type] > 1);
+}
+
+export function calculateTradeInReward(monsters: TrashMon[]): TradeInReward {
+  let xpGain = 0;
+  let coinsGain = 0;
+  
+  monsters.forEach((monster) => {
+    xpGain += monster.xpValue * 2;
+    coinsGain += 10 + (monster.rarity === "legendary" ? 50 : monster.rarity === "rare" ? 25 : monster.rarity === "uncommon" ? 15 : 5);
+  });
+  
+  return { xpGain, coinsGain };
+}
+
 // ─── Game Context ────────────────────────────────────────────────────────────
+
+export interface TradeInReward {
+  xpGain: number;
+  coinsGain: number;
+}
 
 export interface GameContextType {
   player: PlayerProfile;
@@ -339,6 +364,7 @@ export interface GameContextType {
     monsterData: Omit<TrashMon, "id" | "caughtAt">,
     imageUri?: string
   ) => Promise<TrashMon>;
+  tradeInMonsters: (monsterIds: string[]) => Promise<TradeInReward>;
 }
 
 export const GameContext = createContext<GameContextType | undefined>(undefined);

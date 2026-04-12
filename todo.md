@@ -84,3 +84,7 @@
 - [x] Update UGC unlock: 1 piece from each of 11 categories instead of 10 total pieces
 - [x] Update AI prompt with 11 categories and their descriptions
 - [x] Fixed: Removed trade system, updated GameContextType, fixed all TypeScript errors
+- [x] Restore trade/exchange system with multi-select for duplicates
+- [x] Rename "Bytte" to "Aflever skrald" in UI and navigation
+- [x] Implement multi-select checkbox UI for selecting multiple duplicates
+- [x] Update reward calculation to handle multiple trades at once
