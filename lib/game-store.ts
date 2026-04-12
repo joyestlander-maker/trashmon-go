@@ -73,11 +73,11 @@ export const MONSTER_DATABASE: Omit<TrashMon, "id" | "caughtAt">[] = [
     xpValue: 35,
   },
   {
-    name: "Mossy",
+    name: "Mr. Green",
     type: "organic",
     rarity: "uncommon",
-    description: "A gentle monster covered in moss and leaves. Mossy turns compost into beautiful flowers wherever he goes!",
-    imageKey: "mossy",
+    description: "Et vildt monster bygget af rådne bananer, gulerødder og æbler! Mr. Green lever af ikke-animalsk organisk affald og omdanner frugt og grøntsager til ny energi!",
+    imageKey: "mrgreen",
     xpValue: 35,
   },
   {
@@ -234,7 +234,7 @@ export function getMonsterByTrashType(trashType: TrashType): Omit<TrashMon, "id"
     paper: "Shredder",
     plastic: "Crunchy",
     electronic: "Sparky",
-    organic: "Mossy",
+    organic: "Mr. Green",
     mixed: "Glitter",
     medical: "Medico",
     food: "Gobbler",

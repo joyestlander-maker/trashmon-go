@@ -9,12 +9,12 @@ export const MONSTER_IMAGES: Record<string, ImageSourcePropType> = {
   shredder: require("@/assets/images/monsters/shredder.png"),
   gobbler: require("@/assets/images/monsters/gobbler.png"),
   toyzilla: require("@/assets/images/monsters/toyzilla.png"),
+  mrgreen: require("@/assets/images/monsters/mrgreen.png"),
 };
 
 // Placeholder colors for monsters that don't have real images yet
 export const MONSTER_PLACEHOLDER_COLORS: Record<string, string> = {
   sparky: "#FFEE58",
-  mossy: "#66BB6A",
   crystal: "#80DEEA",
   titanox: "#FFD700",
 };

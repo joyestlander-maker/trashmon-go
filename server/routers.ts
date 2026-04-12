@@ -60,9 +60,9 @@ Trash type definitions:
 - paper: cardboard, paper, newspapers, magazines, etc.
 - plastic: plastic bottles, bags, containers, packaging, etc.
 - electronic: phones, computers, cables, batteries, etc.
-- organic: leaves, wood, garden waste, compost, etc.
+- organic: non-animal plant-based waste such as leaves, wood, garden waste, compost, rotten fruits and vegetables, banana peels, apple cores, carrot tops, plant trimmings, etc.
 - medical: pills, syringes, medical waste, etc.
-- food: food waste, fruit peels, vegetable scraps, leftovers, rotten food, etc.
+- food: cooked food leftovers, bread, meat scraps, dairy waste, processed food waste, etc. (NOT raw fruits/vegetables - those are organic)
 - toy: broken toys, plastic figures, stuffed animals, toy parts, etc.
 
 If you cannot identify the trash type with reasonable confidence, set confidence to 0.3 and trashType to the best guess.`;

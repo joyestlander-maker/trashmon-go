@@ -61,3 +61,7 @@
 - [x] Add toy monster (legetøj) as new TrashMon - Toyzilla
 - [x] Fix: Toyzilla not appearing when toy is detected – verified code is correct, issue was stale deployed version. Added trim/lowercase sanitization to trashType handling.
 - [x] Remove Rusty monster entirely from the game (keeps appearing as fallback)
+- [x] Add Mr. Green monster for non-animal organic waste (replace Mossy)
+- [x] Copy Mr. Green image to assets
+- [x] Update monster database, image mapping, and type mapping
+- [x] Update AI prompt to distinguish non-animal organic from food waste
