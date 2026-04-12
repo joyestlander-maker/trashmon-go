@@ -49,7 +49,7 @@ export const appRouter = router({
 
 Respond with ONLY a JSON object (no markdown, no explanation) with this exact structure:
 {
-  "trashType": "metal" | "glass" | "paper" | "plastic" | "electronic" | "organic" | "medical" | "food" | "toy" | "residual" | "textile" | "sharp",
+  "trashType": "metal" | "glass" | "paper" | "plastic" | "electronic" | "organic" | "medical" | "food" | "toy" | "residual" | "textile" | "sharp" | "rubber",
   "confidence": number between 0 and 1,
   "description": "brief description of what you see in Danish"
 }
@@ -67,6 +67,7 @@ Trash type definitions:
 - residual: general waste, mixed trash that doesn't fit other categories, cigarette butts, dirty diapers, dust, vacuum cleaner bags, chewing gum, etc.
 - textile: old clothes, fabric scraps, worn-out textiles, rags, worn-out shoes, fabric waste, etc.
 - sharp: sharp objects, needles, pins, nails, broken glass, razor blades, knives, syringes, sharp metal pieces, etc. (dangerous items that need special handling)
+- rubber: rubber gloves (gummihandsker), car tires (bildaek), rubber bands, rubber hoses, rubber seals, rubber mats, worn-out rubber products, etc.
 
 If you cannot identify the trash type with reasonable confidence, set confidence to 0.3 and trashType to the best guess.`;
 
