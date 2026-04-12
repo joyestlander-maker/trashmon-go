@@ -86,6 +86,27 @@ export default function ProfileScreen() {
           </View>
         </View>
 
+        {/* Achievements/Badges */}
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.foreground }]}>Achievements</Text>
+          {player.badges.length === 0 ? (
+            <Text style={[styles.impactDesc, { color: colors.muted }]}>
+              Fang monstre og nå milepæle for at låse achievements!
+            </Text>
+          ) : (
+            player.badges.map((badge) => (
+              <View key={badge} style={styles.badgeRow}>
+                <Text style={styles.badgeIcon}>🏆</Text>
+                <View style={styles.badgeTextCol}>
+                  <Text style={[styles.badgeName, { color: colors.foreground }]}>
+                    {badge}
+                  </Text>
+                </View>
+              </View>
+            ))
+          )}
+        </View>
+
         {/* Environmental Impact */}
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.cardTitle, { color: colors.foreground }]}>

@@ -88,3 +88,5 @@
 - [x] Rename "Bytte" to "Aflever skrald" in UI and navigation
 - [x] Implement multi-select checkbox UI for selecting multiple duplicates
 - [x] Update reward calculation to handle multiple trades at once
+- [x] Fix: Update tab label from "Bytte" to "Aflever skrald"
+- [x] Fix: Restore achievements/badges display on profile screen
