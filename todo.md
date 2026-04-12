@@ -105,3 +105,4 @@
 - [x] Improve rubber/gummi detection - add gummihandsker (rubber gloves) and bildæk (car tires) examples to AI prompt
 - [x] Add KludeMon image to assets and image mapping
 - [x] Create monster encyclopedia screen showing all monsters with image, name, and category
+- [x] Improve Kong Skrald image - crop better to center the monster
