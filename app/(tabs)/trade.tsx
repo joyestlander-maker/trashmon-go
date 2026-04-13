@@ -1,11 +1,11 @@
 import { ScrollView, Text, View, Pressable, Alert } from "react-native";
 import { useState, useMemo } from "react";
+import { Image } from "expo-image";
 import { ScreenContainer } from "@/components/screen-container";
 import { MonsterCard } from "@/components/monster-card";
 import { useGame } from "@/lib/game-store";
 import { useColors } from "@/hooks/use-colors";
 import * as Haptics from "expo-haptics";
-import { Image } from "react-native";
 import { getMonsterImage } from "@/lib/monster-images";
 
 export default function TradeScreen() {
@@ -117,19 +117,14 @@ export default function TradeScreen() {
                   >
                     {/* Monster Thumbnail */}
                     <View className="w-12 h-12 bg-muted/20 rounded overflow-hidden flex-shrink-0">
-                      {monster.imageData ? (
-                        <Image
-                          source={{ uri: monster.imageData }}
-                          className="w-full h-full"
-                          resizeMode="cover"
-                        />
-                      ) : (
-                        <Image
-                          source={getMonsterImage(monster.imageKey) || require("@/assets/images/icon.png")}
-                          className="w-full h-full"
-                          resizeMode="cover"
-                        />
-                      )}
+                      <Image
+                        source={monster.imageData ? { uri: monster.imageData } : getMonsterImage(monster.imageKey)}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                        }}
+                        contentFit="cover"
+                      />
                     </View>
 
                     {/* Monster Info */}
