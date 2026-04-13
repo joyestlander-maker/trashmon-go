@@ -110,3 +110,4 @@
 - [x] Bug: User-generated monster images not displaying when uploading new TrashMon
 - [x] Remove UGC (user-generated content) functionality - removed ugc.tsx, ugc-unlock.tsx, uploadCustomMonster function
 - [x] Add monster images to trade screen duplicate selection cards (thumbnails)
+- [x] Change trade screen layout from grid to horizontal list items with thumbnail on left

@@ -65,15 +65,10 @@ export default function TradeScreen() {
 
   if (tradeableMonsters.length === 0) {
     return (
-      <ScreenContainer className="p-6">
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-          <View className="flex-1 items-center justify-center gap-4">
-            <Text className="text-2xl font-bold text-foreground">Aflever Skrald</Text>
-            <Text className="text-base text-muted text-center">
-              Du har ingen dubletter at aflevere. Fang flere monstre af samme type!
-            </Text>
-          </View>
-        </ScrollView>
+      <ScreenContainer className="p-6 justify-center items-center">
+        <Text className="text-lg text-muted text-center">
+          Du har ingen dubletter endnu. Fang flere monstre for at kunne aflevere!
+        </Text>
       </ScreenContainer>
     );
   }
@@ -101,10 +96,10 @@ export default function TradeScreen() {
             </View>
           )}
 
-          {/* Tradeable Monsters Grid */}
+          {/* Tradeable Monsters List */}
           <View className="gap-3">
             <Text className="text-sm font-semibold text-foreground">Dubletter:</Text>
-            <View className="flex-row flex-wrap gap-2">
+            <View className="gap-2">
               {tradeableMonsters.map((monster) => (
                 <Pressable
                   key={monster.id}
@@ -112,17 +107,16 @@ export default function TradeScreen() {
                   style={({ pressed }) => [
                     { opacity: pressed ? 0.7 : 1 },
                   ]}
-                  className="flex-1 min-w-[30%]"
                 >
                   <View
-                    className={`rounded-lg p-3 border-2 ${
+                    className={`flex-row items-center rounded-lg p-3 border-2 gap-3 ${
                       selectedIds.has(monster.id)
                         ? "border-primary bg-primary/10"
                         : "border-border bg-surface"
                     }`}
                   >
-                    {/* Monster Image */}
-                    <View className="w-full h-16 bg-muted/20 rounded mb-2 justify-center items-center overflow-hidden">
+                    {/* Monster Thumbnail */}
+                    <View className="w-12 h-12 bg-muted/20 rounded overflow-hidden flex-shrink-0">
                       {monster.imageData ? (
                         <Image
                           source={{ uri: monster.imageData }}
@@ -137,14 +131,20 @@ export default function TradeScreen() {
                         />
                       )}
                     </View>
-                    <Text className="text-xs font-bold text-foreground text-center">
-                      {monster.name}
-                    </Text>
-                    <Text className="text-xs text-muted text-center mt-1">
-                      {monster.type}
-                    </Text>
+
+                    {/* Monster Info */}
+                    <View className="flex-1">
+                      <Text className="text-sm font-bold text-foreground">
+                        {monster.name}
+                      </Text>
+                      <Text className="text-xs text-muted mt-1">
+                        {monster.type}
+                      </Text>
+                    </View>
+
+                    {/* Selection Indicator */}
                     {selectedIds.has(monster.id) && (
-                      <Text className="text-lg text-primary text-center mt-2">✓</Text>
+                      <Text className="text-lg text-primary">✓</Text>
                     )}
                   </View>
                 </Pressable>
@@ -166,19 +166,15 @@ export default function TradeScreen() {
               },
             ]}
           >
-            <Text style={{ color: colors.background, fontWeight: "bold", fontSize: 18, textAlign: "center" }}>
+            <Text className="text-center text-white font-semibold">
               {isTrading ? "Aflever..." : `Aflever (${selectedIds.size})`}
             </Text>
           </Pressable>
 
+          {/* Clear Selection */}
           {selectedIds.size > 0 && (
-            <Pressable
-              onPress={() => setSelectedIds(new Set())}
-              className="py-3"
-            >
-              <Text className="text-center text-primary text-sm font-semibold">
-                Ryd valg
-              </Text>
+            <Pressable onPress={() => setSelectedIds(new Set())}>
+              <Text className="text-center text-muted text-sm">Ryd valg</Text>
             </Pressable>
           )}
         </View>
