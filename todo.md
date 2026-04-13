@@ -111,3 +111,4 @@
 - [x] Remove UGC (user-generated content) functionality - removed ugc.tsx, ugc-unlock.tsx, uploadCustomMonster function
 - [x] Add monster images to trade screen duplicate selection cards (thumbnails)
 - [x] Change trade screen layout from grid to horizontal list items with thumbnail on left
+- [x] Improve thumbnail image cropping in trade screen - center monsters better
