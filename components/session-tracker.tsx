@@ -2,16 +2,22 @@ import { useEffect, useRef } from "react";
 import { Platform } from "react-native";
 import { trpc } from "@/lib/trpc";
 
-export function useSessionTracking() {
+/**
+ * SessionTracker component - must be rendered inside tRPC provider
+ * Automatically tracks play sessions when app is open
+ */
+export function SessionTracker({ children }: { children: React.ReactNode }) {
   const sessionIdRef = useRef<number | null>(null);
   const startTimeRef = useRef<number>(Date.now());
   const startSessionMutation = trpc.sessions.startSession.useMutation();
   const endSessionMutation = trpc.sessions.endSession.useMutation();
 
-  // Start session when app loads
+  // Start session when component mounts
   useEffect(() => {
     // Only track web sessions
-    if (Platform.OS !== "web") return;
+    if (Platform.OS !== "web") {
+      return;
+    }
 
     const startSession = async () => {
       try {
@@ -44,11 +50,17 @@ export function useSessionTracking() {
       }
     };
 
-    window.addEventListener("beforeunload", handleBeforeUnload);
+    if (typeof window !== "undefined") {
+      window.addEventListener("beforeunload", handleBeforeUnload);
+    }
 
     return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
+      if (typeof window !== "undefined") {
+        window.removeEventListener("beforeunload", handleBeforeUnload);
+      }
       handleBeforeUnload();
     };
   }, [startSessionMutation, endSessionMutation]);
+
+  return <>{children}</>;
 }
