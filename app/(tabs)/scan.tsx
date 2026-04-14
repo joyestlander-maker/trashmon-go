@@ -303,9 +303,14 @@ const styles = StyleSheet.create({
   },
   uploadButton: {
     paddingHorizontal: 40,
-    paddingVertical: 16,
-    borderRadius: 28,
+    paddingVertical: 18,
+    borderRadius: 32,
     marginTop: 8,
+    shadowColor: "#9C27B0",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 8,
   },
   uploadButtonText: {
     color: "#FFF",
@@ -315,9 +320,14 @@ const styles = StyleSheet.create({
   imageContainer: {
     width: 280,
     height: 280,
-    borderRadius: 16,
+    borderRadius: 24,
     overflow: "hidden",
     position: "relative",
+    shadowColor: "#9C27B0",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 6,
   },
   previewImage: {
     width: "100%",
@@ -330,7 +340,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     borderWidth: 3,
-    borderRadius: 16,
+    borderRadius: 24,
     overflow: "hidden",
   },
   corner: {

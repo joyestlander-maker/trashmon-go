@@ -1,3 +1,75 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+  /* Gradient backgrounds for playful UI */
+  .gradient-primary {
+    @apply bg-gradient-to-br from-purple-300 via-purple-400 to-purple-600;
+  }
+
+  .gradient-secondary {
+    @apply bg-gradient-to-br from-pink-200 via-purple-300 to-indigo-400;
+  }
+
+  .gradient-accent {
+    @apply bg-gradient-to-r from-purple-400 to-pink-400;
+  }
+
+  /* Playful shadows and depth */
+  .shadow-playful {
+    @apply shadow-lg;
+  }
+
+  .shadow-card {
+    @apply shadow-md;
+  }
+
+  /* Rounded corners for child-friendly look */
+  .rounded-playful {
+    @apply rounded-3xl;
+  }
+
+  .rounded-card {
+    @apply rounded-2xl;
+  }
+
+  /* Colorful badges */
+  .badge-primary {
+    @apply bg-purple-500 text-white rounded-full px-3 py-1 font-semibold;
+  }
+
+  .badge-success {
+    @apply bg-green-500 text-white rounded-full px-3 py-1 font-semibold;
+  }
+
+  .badge-warning {
+    @apply bg-yellow-500 text-white rounded-full px-3 py-1 font-semibold;
+  }
+}
+
+@keyframes bounce-gentle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.animate-bounce-gentle {
+  animation: bounce-gentle 2s infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s infinite;
+}

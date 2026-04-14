@@ -13,7 +13,18 @@ export default function EncyclopediaScreen() {
     const typeConfig = TYPE_CONFIG[item.type];
 
     return (
-      <View className="flex-1 m-2 rounded-lg overflow-hidden border border-border bg-surface">
+      <View style={{
+        flex: 1,
+        margin: 8,
+        borderRadius: 20,
+        overflow: "hidden",
+        backgroundColor: colors.surface,
+        shadowColor: "#9C27B0",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.15,
+        shadowRadius: 8,
+        elevation: 3,
+      }}>
         {/* Monster Image */}
         {image ? (
           <Image
@@ -57,10 +68,15 @@ export default function EncyclopediaScreen() {
           <View
             style={{
               backgroundColor: typeConfig?.color || colors.primary,
-              paddingHorizontal: 8,
-              paddingVertical: 4,
-              borderRadius: 12,
+              paddingHorizontal: 10,
+              paddingVertical: 6,
+              borderRadius: 16,
               alignSelf: "flex-start",
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.2,
+              shadowRadius: 4,
+              elevation: 2,
             }}
           >
             <Text

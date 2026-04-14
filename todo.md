@@ -111,3 +111,6 @@
 - [x] Remove UGC (user-generated content) functionality - removed ugc.tsx, ugc-unlock.tsx, uploadCustomMonster function
 - [x] Add monster images to trade screen duplicate selection cards (thumbnails)
 - [x] Change trade screen layout from grid to horizontal list items with thumbnail on left
+- [ ] Redesign with purple/lavender color scheme - more child-friendly
+- [ ] Add gradients, shadows, and rounded corners for more visual flair
+- [ ] Add playful animations and transitions

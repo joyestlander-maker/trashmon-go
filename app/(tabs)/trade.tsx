@@ -154,10 +154,15 @@ export default function TradeScreen() {
             style={({ pressed }) => [
               {
                 backgroundColor: colors.primary,
-                paddingVertical: 16,
-                borderRadius: 9999,
+                paddingVertical: 18,
+                borderRadius: 32,
                 marginTop: 16,
                 opacity: selectedIds.size === 0 || isTrading ? 0.5 : pressed ? 0.8 : 1,
+                shadowColor: "#9C27B0",
+                shadowOffset: { width: 0, height: 6 },
+                shadowOpacity: selectedIds.size === 0 || isTrading ? 0 : 0.3,
+                shadowRadius: 12,
+                elevation: selectedIds.size === 0 || isTrading ? 0 : 6,
               },
             ]}
           >
