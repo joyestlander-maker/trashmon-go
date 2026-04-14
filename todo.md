@@ -114,3 +114,7 @@
 - [ ] Redesign with purple/lavender color scheme - more child-friendly
 - [ ] Add gradients, shadows, and rounded corners for more visual flair
 - [ ] Add playful animations and transitions
+- [x] Implement Daily Scan Challenge feature with daily task generation
+- [x] Add daily challenge database schema and API endpoints
+- [x] Create Daily Challenge UI component on home screen
+- [x] Add bonus XP rewards for completing daily challenges

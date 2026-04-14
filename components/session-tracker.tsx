@@ -9,11 +9,13 @@ let sessionStarted = false;
 /**
  * SessionTracker component - must be rendered inside tRPC provider
  * Automatically tracks play sessions when app is open
- * Uses a global flag to prevent duplicate sessions when component re-renders
+ * Uses periodic heartbeat to update endTime and duration every 10 seconds
+ * This ensures sessions are properly recorded even if browser closes unexpectedly
  */
 export function SessionTracker({ children }: { children: React.ReactNode }) {
   const sessionIdRef = useRef<number | null>(null);
   const startTimeRef = useRef<number>(Date.now());
+  const heartbeatIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startSessionMutation = trpc.sessions.startSession.useMutation();
   const endSessionMutation = trpc.sessions.endSession.useMutation();
 
@@ -45,10 +47,34 @@ export function SessionTracker({ children }: { children: React.ReactNode }) {
           sessionIdRef.current = result.sessionId;
           startTimeRef.current = Date.now();
           sessionStarted = true;
+
+          // Start periodic heartbeat to update session
+          startHeartbeat();
         }
       } catch (error) {
         console.error("Failed to start session tracking:", error);
       }
+    };
+
+    const startHeartbeat = () => {
+      // Update session every 10 seconds
+      heartbeatIntervalRef.current = setInterval(() => {
+        if (sessionIdRef.current && mounted) {
+          const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
+          endSessionMutation.mutate(
+            {
+              sessionId: sessionIdRef.current,
+              duration,
+              deviceId: getDeviceId(),
+            },
+            {
+              onError: (error) => {
+                console.error("Failed to update session heartbeat:", error);
+              },
+            }
+          );
+        }
+      }, 10000); // Update every 10 seconds
     };
 
     startSession();
@@ -75,6 +101,9 @@ export function SessionTracker({ children }: { children: React.ReactNode }) {
 
     return () => {
       mounted = false;
+      if (heartbeatIntervalRef.current) {
+        clearInterval(heartbeatIntervalRef.current);
+      }
       if (typeof window !== "undefined") {
         window.removeEventListener("beforeunload", handleBeforeUnload);
       }

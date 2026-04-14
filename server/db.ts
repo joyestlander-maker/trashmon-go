@@ -1,6 +1,6 @@
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and, gte, lt } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, sessions, InsertSession } from "../drizzle/schema";
+import { InsertUser, users, sessions, InsertSession, dailyChallenges, InsertDailyChallenge } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -191,5 +191,112 @@ export async function getAllSessions() {
   } catch (error) {
     console.error("[Database] Failed to get all sessions:", error);
     return [];
+  }
+}
+
+// Daily challenge functions
+export async function createDailyChallenge(data: InsertDailyChallenge) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create daily challenge: database not available");
+    return null;
+  }
+
+  try {
+    await db.insert(dailyChallenges).values(data);
+    const result = await db
+      .select()
+      .from(dailyChallenges)
+      .where(eq(dailyChallenges.deviceId, data.deviceId))
+      .orderBy(desc(dailyChallenges.dateAssigned))
+      .limit(1);
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to create daily challenge:", error);
+    return null;
+  }
+}
+
+export async function getTodayChallenge(deviceId: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get today's challenge: database not available");
+    return null;
+  }
+
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const result = await db
+      .select()
+      .from(dailyChallenges)
+      .where(
+        and(
+          eq(dailyChallenges.deviceId, deviceId),
+          gte(dailyChallenges.dateAssigned, today),
+          lt(dailyChallenges.dateAssigned, tomorrow)
+        )
+      )
+      .limit(1);
+
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to get today's challenge:", error);
+    return null;
+  }
+}
+
+export async function updateChallengeProgress(challengeId: number, currentValue: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update challenge: database not available");
+    return null;
+  }
+
+  try {
+    await db
+      .update(dailyChallenges)
+      .set({ currentValue })
+      .where(eq(dailyChallenges.id, challengeId));
+
+    const result = await db
+      .select()
+      .from(dailyChallenges)
+      .where(eq(dailyChallenges.id, challengeId))
+      .limit(1);
+
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to update challenge:", error);
+    return null;
+  }
+}
+
+export async function completeDailyChallenge(challengeId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot complete challenge: database not available");
+    return null;
+  }
+
+  try {
+    await db
+      .update(dailyChallenges)
+      .set({ isCompleted: 1, dateCompleted: new Date() })
+      .where(eq(dailyChallenges.id, challengeId));
+
+    const result = await db
+      .select()
+      .from(dailyChallenges)
+      .where(eq(dailyChallenges.id, challengeId))
+      .limit(1);
+
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Failed to complete challenge:", error);
+    return null;
   }
 }

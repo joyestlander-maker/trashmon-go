@@ -1,6 +1,7 @@
 import { FlatList, Text, View, StyleSheet } from "react-native";
 import { ScreenContainer } from "@/components/screen-container";
 import { MonsterCard, EmptySlot } from "@/components/monster-card";
+import { DailyChallengeCard } from "@/components/daily-challenge";
 import { useGame } from "@/lib/game-store";
 import { useColors } from "@/hooks/use-colors";
 
@@ -88,6 +89,9 @@ export default function CollectionScreen() {
                 <Text style={[styles.statLabel, { color: colors.muted }]}>Badges</Text>
               </View>
             </View>
+
+            {/* Daily Challenge */}
+            <DailyChallengeCard />
 
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
               Din Samling

@@ -40,3 +40,21 @@ export const sessions = mysqlTable("sessions", {
 
 export type Session = typeof sessions.$inferSelect;
 export type InsertSession = typeof sessions.$inferInsert;
+
+// Daily challenge tracking table
+export const dailyChallenges = mysqlTable("dailyChallenges", {
+  id: int("id").autoincrement().primaryKey(),
+  deviceId: varchar("deviceId", { length: 64 }).notNull(), // Anonymous device tracking
+  challengeType: varchar("challengeType", { length: 50 }).notNull(), // e.g., "find_trash_type", "catch_count"
+  challengeData: text("challengeData").notNull(), // JSON string with challenge details
+  targetValue: int("targetValue").notNull(), // e.g., 3 for "catch 3 monsters"
+  currentValue: int("currentValue").default(0).notNull(), // Progress toward target
+  isCompleted: int("isCompleted").default(0).notNull(), // 0 = not completed, 1 = completed
+  bonusXp: int("bonusXp").default(50).notNull(), // XP reward for completing challenge
+  dateAssigned: timestamp("dateAssigned").defaultNow().notNull(),
+  dateCompleted: timestamp("dateCompleted"), // When challenge was completed
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type DailyChallenge = typeof dailyChallenges.$inferSelect;
+export type InsertDailyChallenge = typeof dailyChallenges.$inferInsert;

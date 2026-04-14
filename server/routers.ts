@@ -90,6 +90,121 @@ export const appRouter = router({
     }),
   }),
 
+  // Daily challenges router
+  challenges: router({
+    getTodayChallenge: publicProcedure
+      .input(z.object({
+        deviceId: z.string(),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const challenge = await db.getTodayChallenge(input.deviceId);
+          if (challenge) {
+            return {
+              ...challenge,
+              challengeData: JSON.parse(challenge.challengeData),
+            };
+          }
+          return null;
+        } catch (error) {
+          console.error("Failed to get today's challenge:", error);
+          return null;
+        }
+      }),
+
+    generateDailyChallenge: publicProcedure
+      .input(z.object({
+        deviceId: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          // Check if challenge already exists for today
+          const existing = await db.getTodayChallenge(input.deviceId);
+          if (existing) {
+            return {
+              ...existing,
+              challengeData: JSON.parse(existing.challengeData),
+            };
+          }
+
+          // Generate a new random challenge
+          const challenges = [
+            { type: "find_trash_type", trashType: "metal", title: "Find metal trash", description: "Find and catch a metal item", target: 1 },
+            { type: "find_trash_type", trashType: "plastic", title: "Find plastic trash", description: "Find and catch a plastic item", target: 1 },
+            { type: "find_trash_type", trashType: "paper", title: "Find paper trash", description: "Find and catch a paper item", target: 1 },
+            { type: "find_trash_type", trashType: "glass", title: "Find glass trash", description: "Find and catch a glass item", target: 1 },
+            { type: "catch_count", title: "Catch 3 monsters", description: "Catch 3 trash monsters today", target: 3 },
+            { type: "catch_count", title: "Catch 5 monsters", description: "Catch 5 trash monsters today", target: 5 },
+          ];
+
+          const randomChallenge = challenges[Math.floor(Math.random() * challenges.length)];
+
+          const newChallenge = await db.createDailyChallenge({
+            deviceId: input.deviceId,
+            challengeType: randomChallenge.type,
+            challengeData: JSON.stringify(randomChallenge),
+            targetValue: randomChallenge.target,
+            currentValue: 0,
+            isCompleted: 0,
+            bonusXp: 50,
+          });
+
+          if (newChallenge) {
+            return {
+              ...newChallenge,
+              challengeData: JSON.parse(newChallenge.challengeData),
+            };
+          }
+          return null;
+        } catch (error) {
+          console.error("Failed to generate daily challenge:", error);
+          return null;
+        }
+      }),
+
+    updateProgress: publicProcedure
+      .input(z.object({
+        challengeId: z.number(),
+        currentValue: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          const updated = await db.updateChallengeProgress(input.challengeId, input.currentValue);
+          if (updated) {
+            return {
+              ...updated,
+              challengeData: JSON.parse(updated.challengeData),
+            };
+          }
+          return null;
+        } catch (error) {
+          console.error("Failed to update challenge progress:", error);
+          return null;
+        }
+      }),
+
+    completeChallenge: publicProcedure
+      .input(z.object({
+        challengeId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          const completed = await db.completeDailyChallenge(input.challengeId);
+          if (completed) {
+            return {
+              ...completed,
+              challengeData: JSON.parse(completed.challengeData),
+              bonusXp: completed.bonusXp,
+            };
+          }
+          return null;
+        } catch (error) {
+          console.error("Failed to complete challenge:", error);
+          return null;
+        }
+      }),
+  }),
+
   // Trash detection router
   trash: router({
     detectType: publicProcedure
