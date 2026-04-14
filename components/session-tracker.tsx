@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { Platform } from "react-native";
 import { trpc } from "@/lib/trpc";
 
@@ -19,12 +19,14 @@ export function SessionTracker({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    let mounted = true;
+
     const startSession = async () => {
       try {
         const result = await startSessionMutation.mutateAsync({
           platform: "web",
         });
-        if (result && result.sessionId) {
+        if (mounted && result && result.sessionId) {
           sessionIdRef.current = result.sessionId;
           startTimeRef.current = Date.now();
         }
@@ -55,12 +57,13 @@ export function SessionTracker({ children }: { children: React.ReactNode }) {
     }
 
     return () => {
+      mounted = false;
       if (typeof window !== "undefined") {
         window.removeEventListener("beforeunload", handleBeforeUnload);
       }
       handleBeforeUnload();
     };
-  }, [startSessionMutation, endSessionMutation]);
+  }, []); // Empty dependency array - only run once on mount
 
   return <>{children}</>;
 }
