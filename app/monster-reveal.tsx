@@ -9,12 +9,19 @@ import { useColors } from "@/hooks/use-colors";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
-// Simple confetti particle
+// Enhanced confetti particle with more variety
 function ConfettiParticle({ delay, color }: { delay: number; color: string }) {
-  const translateY = useRef(new Animated.Value(-20)).current;
+  const translateY = useRef(new Animated.Value(-30)).current;
   const translateX = useRef(new Animated.Value(Math.random() * SCREEN_WIDTH)).current;
   const opacity = useRef(new Animated.Value(0)).current;
   const rotate = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(0)).current;
+  const swayX = useRef(new Animated.Value(0)).current;
+
+  // Random size for variety
+  const size = 8 + Math.random() * 14;
+  const duration = 2500 + Math.random() * 1500;
+  const swayAmount = 30 + Math.random() * 60;
 
   useEffect(() => {
     const startX = Math.random() * SCREEN_WIDTH;
@@ -23,25 +30,50 @@ function ConfettiParticle({ delay, color }: { delay: number; color: string }) {
     Animated.sequence([
       Animated.delay(delay),
       Animated.parallel([
-        Animated.timing(opacity, { toValue: 1, duration: 200, useNativeDriver: true }),
+        // Fade in quickly
+        Animated.timing(opacity, { toValue: 1, duration: 150, useNativeDriver: true }),
+        // Scale up for pop effect
+        Animated.timing(scaleAnim, { toValue: 1, duration: 200, useNativeDriver: true }),
+        // Fall down
         Animated.timing(translateY, {
-          toValue: 600,
-          duration: 2000 + Math.random() * 1000,
+          toValue: 700,
+          duration: duration,
           useNativeDriver: true,
         }),
+        // Spin multiple times
         Animated.timing(rotate, {
-          toValue: Math.random() * 4,
-          duration: 2000,
+          toValue: 2 + Math.random() * 4,
+          duration: duration,
           useNativeDriver: true,
         }),
+        // Sway side to side
+        Animated.loop(
+          Animated.sequence([
+            Animated.timing(swayX, {
+              toValue: swayAmount,
+              duration: 1000,
+              useNativeDriver: true,
+            }),
+            Animated.timing(swayX, {
+              toValue: -swayAmount,
+              duration: 1000,
+              useNativeDriver: true,
+            }),
+          ])
+        ),
       ]),
+      // Fade out at the end
+      Animated.timing(opacity, { toValue: 0, duration: 300, useNativeDriver: true }),
     ]).start();
-  }, [delay, translateX, translateY, opacity, rotate]);
+  }, [delay, translateX, translateY, opacity, rotate, scaleAnim, swayX]);
 
   const rotateInterpolate = rotate.interpolate({
-    inputRange: [0, 4],
-    outputRange: ["0deg", "1440deg"],
+    inputRange: [0, 6],
+    outputRange: ["0deg", "2160deg"],
   });
+
+  // Alternate between circle and square shapes
+  const isSquare = Math.random() > 0.5;
 
   return (
     <Animated.View
@@ -49,15 +81,16 @@ function ConfettiParticle({ delay, color }: { delay: number; color: string }) {
         position: "absolute",
         top: 0,
         left: 0,
-        width: 10,
-        height: 10,
-        borderRadius: 2,
+        width: size,
+        height: size,
+        borderRadius: isSquare ? 2 : size / 2,
         backgroundColor: color,
         opacity,
         transform: [
-          { translateX },
+          { translateX: swayX },
           { translateY },
           { rotate: rotateInterpolate },
+          { scale: scaleAnim },
         ],
       }}
     />
@@ -111,17 +144,30 @@ export default function MonsterRevealScreen() {
   const rarityConfig = RARITY_CONFIG[monster.rarity];
   const typeConfig = TYPE_CONFIG[monster.type];
 
-  const confettiColors = ["#FF8C42", "#4CAF50", "#2196F3", "#FFD700", "#E53935", "#9C27B0"];
+  const confettiColors = [
+    "#FF8C42", // Orange
+    "#4CAF50", // Green
+    "#2196F3", // Blue
+    "#FFD700", // Gold
+    "#E53935", // Red
+    "#9C27B0", // Purple
+    "#FF1493", // Deep Pink
+    "#00BCD4", // Cyan
+    "#FFC107", // Amber
+    "#00E676", // Bright Green
+    "#FF6E40", // Deep Orange
+    "#7C4DFF", // Deep Purple
+  ];
 
   return (
     <ScreenContainer edges={["top", "bottom", "left", "right"]}>
       <View style={styles.container}>
-        {/* Confetti */}
-        {Array.from({ length: 30 }).map((_, i) => (
+        {/* Festive Confetti - More particles, more fun! */}
+        {Array.from({ length: 80 }).map((_, i) => (
           <ConfettiParticle
             key={i}
-            delay={i * 80}
-            color={confettiColors[i % confettiColors.length]}
+            delay={i * 40 + Math.random() * 100}
+            color={confettiColors[Math.floor(Math.random() * confettiColors.length)]}
           />
         ))}
 
