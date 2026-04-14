@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, sessions, InsertSession } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,56 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Session tracking queries
+export async function createSession(data: InsertSession) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create session: database not available");
+    return;
+  }
+
+  try {
+    await db.insert(sessions).values(data);
+  } catch (error) {
+    console.error("[Database] Failed to create session:", error);
+  }
+}
+
+export async function endSession(sessionId: number, duration: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot end session: database not available");
+    return;
+  }
+
+  try {
+    await db
+      .update(sessions)
+      .set({
+        endTime: new Date(),
+        duration: duration,
+      })
+      .where(eq(sessions.id, sessionId));
+  } catch (error) {
+    console.error("[Database] Failed to end session:", error);
+  }
+}
+
+export async function getUserSessions(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get sessions: database not available");
+    return [];
+  }
+
+  try {
+    return await db
+      .select()
+      .from(sessions)
+      .where(eq(sessions.userId, userId))
+      .orderBy(desc(sessions.startTime));
+  } catch (error) {
+    console.error("[Database] Failed to get sessions:", error);
+    return [];
+  }
+}

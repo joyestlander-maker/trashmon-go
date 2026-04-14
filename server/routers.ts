@@ -2,9 +2,10 @@ import { z } from "zod";
 import { COOKIE_NAME } from "../shared/const.js";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { invokeLLM } from "./_core/llm";
 import { storagePut } from "./storage";
+import * as db from "./db";
 
 export const appRouter = router({
   // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -17,6 +18,58 @@ export const appRouter = router({
       return {
         success: true,
       } as const;
+    }),
+  }),
+
+  // Session tracking router
+  sessions: router({
+    startSession: publicProcedure
+      .input(z.object({
+        platform: z.enum(["web", "ios", "android"]).default("web"),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (!ctx.user) {
+          return { sessionId: null };
+        }
+
+        try {
+          await db.createSession({
+            userId: ctx.user.id,
+            platform: input.platform,
+            startTime: new Date(),
+          });
+
+          const sessions = await db.getUserSessions(ctx.user.id);
+          const latestSession = sessions[0];
+          return { sessionId: latestSession?.id || null };
+        } catch (error) {
+          console.error("Failed to start session:", error);
+          return { sessionId: null };
+        }
+      }),
+
+    endSession: publicProcedure
+      .input(z.object({
+        sessionId: z.number(),
+        duration: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          await db.endSession(input.sessionId, input.duration);
+          return { success: true };
+        } catch (error) {
+          console.error("Failed to end session:", error);
+          return { success: false };
+        }
+      }),
+
+    getSessions: protectedProcedure.query(async ({ ctx }) => {
+      try {
+        return await db.getUserSessions(ctx.user.id);
+      } catch (error) {
+        console.error("Failed to get sessions:", error);
+        return [];
+      }
     }),
   }),
 
