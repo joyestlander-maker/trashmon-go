@@ -26,6 +26,8 @@ export const appRouter = router({
     startSession: publicProcedure
       .input(z.object({
         platform: z.enum(["web", "ios", "android"]).default("web"),
+        deviceId: z.string(),
+        deviceColor: z.string(),
       }))
       .mutation(async ({ ctx, input }) => {
         try {
@@ -34,6 +36,8 @@ export const appRouter = router({
             await db.createSession({
               userId: ctx.user.id,
               platform: input.platform,
+              deviceId: input.deviceId,
+              deviceColor: input.deviceColor,
               startTime: new Date(),
             });
 
@@ -45,6 +49,8 @@ export const appRouter = router({
             // This allows tracking of all play sessions regardless of login status
             const result = await db.createAnonymousSession({
               platform: input.platform,
+              deviceId: input.deviceId,
+              deviceColor: input.deviceColor,
               startTime: new Date(),
             });
             return { sessionId: result?.id || null };
@@ -59,6 +65,7 @@ export const appRouter = router({
       .input(z.object({
         sessionId: z.number(),
         duration: z.number(),
+        deviceId: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
         try {

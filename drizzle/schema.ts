@@ -29,6 +29,8 @@ export type InsertUser = typeof users.$inferInsert;
 export const sessions = mysqlTable("sessions", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId"), // Nullable to support anonymous sessions
+  deviceId: varchar("deviceId", { length: 64 }), // Unique device identifier
+  deviceColor: varchar("deviceColor", { length: 7 }), // Hex color for device (e.g., #FF5733)
   startTime: timestamp("startTime").defaultNow().notNull(),
   endTime: timestamp("endTime"),
   duration: int("duration"), // Duration in seconds

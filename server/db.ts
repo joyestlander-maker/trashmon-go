@@ -90,7 +90,7 @@ export async function getUserByOpenId(openId: string) {
 }
 
 // Session tracking queries
-export async function createSession(data: InsertSession) {
+export async function createSession(data: InsertSession & { deviceId?: string; deviceColor?: string }) {
   const db = await getDb();
   if (!db) {
     console.warn("[Database] Cannot create session: database not available");
@@ -98,7 +98,11 @@ export async function createSession(data: InsertSession) {
   }
 
   try {
-    await db.insert(sessions).values(data);
+    await db.insert(sessions).values({
+      ...data,
+      deviceId: data.deviceId || null,
+      deviceColor: data.deviceColor || null,
+    } as any);
   } catch (error) {
     console.error("[Database] Failed to create session:", error);
   }
@@ -143,7 +147,7 @@ export async function getUserSessions(userId: number) {
   }
 }
 
-export async function createAnonymousSession(data: Omit<InsertSession, "userId">) {
+export async function createAnonymousSession(data: Omit<InsertSession, "userId"> & { deviceId?: string; deviceColor?: string }) {
   const db = await getDb();
   if (!db) {
     console.warn("[Database] Cannot create anonymous session: database not available");
@@ -154,6 +158,8 @@ export async function createAnonymousSession(data: Omit<InsertSession, "userId">
     await db.insert(sessions).values({
       ...data,
       userId: null,
+      deviceId: data.deviceId || null,
+      deviceColor: data.deviceColor || null,
     } as any);
 
     // Get the inserted session

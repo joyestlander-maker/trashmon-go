@@ -1,6 +1,7 @@
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef } from "react";
 import { Platform } from "react-native";
 import { trpc } from "@/lib/trpc";
+import { getDeviceId, getDeviceColor } from "@/lib/device-id";
 
 /**
  * SessionTracker component - must be rendered inside tRPC provider
@@ -23,8 +24,13 @@ export function SessionTracker({ children }: { children: React.ReactNode }) {
 
     const startSession = async () => {
       try {
+        const deviceId = getDeviceId();
+        const deviceColor = getDeviceColor();
+
         const result = await startSessionMutation.mutateAsync({
           platform: "web",
+          deviceId,
+          deviceColor,
         });
         if (mounted && result && result.sessionId) {
           sessionIdRef.current = result.sessionId;
@@ -45,6 +51,7 @@ export function SessionTracker({ children }: { children: React.ReactNode }) {
           await endSessionMutation.mutateAsync({
             sessionId: sessionIdRef.current,
             duration,
+            deviceId: getDeviceId(),
           });
         } catch (error) {
           console.error("Failed to end session tracking:", error);
