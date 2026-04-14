@@ -3,9 +3,13 @@ import { Platform } from "react-native";
 import { trpc } from "@/lib/trpc";
 import { getDeviceId, getDeviceColor } from "@/lib/device-id";
 
+// Track if a session has already been started in this browser tab
+let sessionStarted = false;
+
 /**
  * SessionTracker component - must be rendered inside tRPC provider
  * Automatically tracks play sessions when app is open
+ * Uses a global flag to prevent duplicate sessions when component re-renders
  */
 export function SessionTracker({ children }: { children: React.ReactNode }) {
   const sessionIdRef = useRef<number | null>(null);
@@ -13,10 +17,15 @@ export function SessionTracker({ children }: { children: React.ReactNode }) {
   const startSessionMutation = trpc.sessions.startSession.useMutation();
   const endSessionMutation = trpc.sessions.endSession.useMutation();
 
-  // Start session when component mounts
+  // Start session when component mounts (only once per page load)
   useEffect(() => {
     // Only track web sessions
     if (Platform.OS !== "web") {
+      return;
+    }
+
+    // Skip if session already started in this tab
+    if (sessionStarted) {
       return;
     }
 
@@ -35,6 +44,7 @@ export function SessionTracker({ children }: { children: React.ReactNode }) {
         if (mounted && result && result.sessionId) {
           sessionIdRef.current = result.sessionId;
           startTimeRef.current = Date.now();
+          sessionStarted = true;
         }
       } catch (error) {
         console.error("Failed to start session tracking:", error);
