@@ -9,7 +9,7 @@ export default function AnalyticsScreen() {
   const colors = useColors();
   const { data: sessions = [], isLoading } = trpc.sessions.getSessions.useQuery();
 
-  const formatDuration = (seconds: number | null | undefined) => {
+  const formatDuration = (seconds: number | null | undefined): string => {
     if (!seconds) return "I gang";
     const minutes = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -27,7 +27,7 @@ export default function AnalyticsScreen() {
     return formatDistanceToNow(d, { addSuffix: true, locale: da });
   };
 
-  const totalPlayTime = sessions.reduce((sum, s) => sum + (s.duration || 0), 0);
+  const totalPlayTime = sessions.reduce((sum: number, s: any) => sum + (s.duration || 0), 0);
   const completedSessions = sessions.filter((s) => s.endTime).length;
   const averageDuration =
     completedSessions > 0 ? Math.round(totalPlayTime / completedSessions) : 0;
@@ -85,7 +85,7 @@ export default function AnalyticsScreen() {
             ) : sessions.length === 0 ? (
               <Text className="text-sm text-muted">Ingen sessioner endnu</Text>
             ) : (
-              sessions.map((session) => (
+              sessions.map((session: any) => (
                 <View
                   key={session.id}
                   className="p-4 rounded-2xl gap-2 border"
@@ -112,7 +112,7 @@ export default function AnalyticsScreen() {
                   </View>
                 </View>
               ))
-            )}
+            ) as any}
           </View>
         </View>
       </ScrollView>

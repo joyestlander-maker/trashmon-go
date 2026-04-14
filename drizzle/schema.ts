@@ -28,7 +28,7 @@ export type InsertUser = typeof users.$inferInsert;
 // Session tracking table for analytics
 export const sessions = mysqlTable("sessions", {
   id: int("id").autoincrement().primaryKey(),
-  userId: int("userId").notNull(),
+  userId: int("userId"), // Nullable to support anonymous sessions
   startTime: timestamp("startTime").defaultNow().notNull(),
   endTime: timestamp("endTime"),
   duration: int("duration"), // Duration in seconds

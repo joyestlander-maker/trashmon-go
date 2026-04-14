@@ -15,6 +15,13 @@
       "when": 1776176265420,
       "tag": "0001_supreme_turbo",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1776178526722,
+      "tag": "0002_dusty_chronomancer",
+      "breakpoints": true
     }
   ]
 }

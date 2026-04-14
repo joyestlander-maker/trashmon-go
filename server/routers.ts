@@ -28,20 +28,27 @@ export const appRouter = router({
         platform: z.enum(["web", "ios", "android"]).default("web"),
       }))
       .mutation(async ({ ctx, input }) => {
-        if (!ctx.user) {
-          return { sessionId: null };
-        }
-
         try {
-          await db.createSession({
-            userId: ctx.user.id,
-            platform: input.platform,
-            startTime: new Date(),
-          });
+          // Track sessions for logged-in users
+          if (ctx.user) {
+            await db.createSession({
+              userId: ctx.user.id,
+              platform: input.platform,
+              startTime: new Date(),
+            });
 
-          const sessions = await db.getUserSessions(ctx.user.id);
-          const latestSession = sessions[0];
-          return { sessionId: latestSession?.id || null };
+            const sessions = await db.getUserSessions(ctx.user.id);
+            const latestSession = sessions[0];
+            return { sessionId: latestSession?.id || null };
+          } else {
+            // For anonymous users, create a temporary session without userId
+            // This allows tracking of all play sessions regardless of login status
+            const result = await db.createAnonymousSession({
+              platform: input.platform,
+              startTime: new Date(),
+            });
+            return { sessionId: result?.id || null };
+          }
         } catch (error) {
           console.error("Failed to start session:", error);
           return { sessionId: null };
@@ -55,7 +62,9 @@ export const appRouter = router({
       }))
       .mutation(async ({ input }) => {
         try {
-          await db.endSession(input.sessionId, input.duration);
+          if (input.sessionId) {
+            await db.endSession(input.sessionId, input.duration);
+          }
           return { success: true };
         } catch (error) {
           console.error("Failed to end session:", error);
@@ -63,9 +72,10 @@ export const appRouter = router({
         }
       }),
 
-    getSessions: protectedProcedure.query(async ({ ctx }) => {
+    getSessions: publicProcedure.query(async ({ ctx }) => {
       try {
-        return await db.getUserSessions(ctx.user.id);
+        // Return all sessions (both user and anonymous)
+        return await db.getAllSessions();
       } catch (error) {
         console.error("Failed to get sessions:", error);
         return [];

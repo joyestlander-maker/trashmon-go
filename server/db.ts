@@ -142,3 +142,48 @@ export async function getUserSessions(userId: number) {
     return [];
   }
 }
+
+export async function createAnonymousSession(data: Omit<InsertSession, "userId">) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create anonymous session: database not available");
+    return null;
+  }
+
+  try {
+    await db.insert(sessions).values({
+      ...data,
+      userId: null,
+    } as any);
+
+    // Get the inserted session
+    const allSessions = await db
+      .select()
+      .from(sessions)
+      .orderBy(desc(sessions.startTime))
+      .limit(1);
+
+    return (allSessions[0] as any) || null;
+  } catch (error) {
+    console.error("[Database] Failed to create anonymous session:", error);
+    return null;
+  }
+}
+
+export async function getAllSessions() {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get sessions: database not available");
+    return [];
+  }
+
+  try {
+    return await db
+      .select()
+      .from(sessions)
+      .orderBy(desc(sessions.startTime));
+  } catch (error) {
+    console.error("[Database] Failed to get all sessions:", error);
+    return [];
+  }
+}
