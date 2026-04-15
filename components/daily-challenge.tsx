@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import { useGame, loadGameState, saveGameState } from "@/lib/game-store";
@@ -29,155 +29,100 @@ export function DailyChallengeCard() {
   const { player } = useGame();
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [deviceId, setDeviceId] = useState<string>("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [isCompleted, setIsCompleted] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
+  // Get device ID on mount
+  useEffect(() => {
+    const id = getDeviceId();
+    console.log("[DailyChallenge] Got device ID:", id);
+    setDeviceId(id);
+  }, []);
+
+  // Fetch or generate challenge
   const getTodayChallenge = trpc.challenges.getTodayChallenge.useQuery(
     { deviceId },
     { enabled: !!deviceId }
   );
 
   const generateChallengeMutation = trpc.challenges.generateDailyChallenge.useMutation();
-  const updateProgressMutation = trpc.challenges.updateProgress.useMutation();
-  const completeChallengeMutation = trpc.challenges.completeChallenge.useMutation();
 
-  // Load device ID on mount
+  // When query returns data, set it
   useEffect(() => {
-    try {
-      const id = getDeviceId();
-      setDeviceId(id);
-    } catch (err) {
-      console.error("Failed to get device ID:", err);
-      setError("Kunne ikke indlæse enhed");
-    } finally {
-      setIsLoading(false);
+    if (getTodayChallenge.data) {
+      console.log("[DailyChallenge] Got challenge from query:", getTodayChallenge.data);
+      setChallenge(getTodayChallenge.data as Challenge);
     }
-  }, []);
+  }, [getTodayChallenge.data]);
 
-  // Generate or fetch today's challenge when query returns data
+  // If no challenge and query is done, generate one
   useEffect(() => {
-    if (!deviceId || isLoading) return;
+    if (!deviceId || getTodayChallenge.isLoading) return;
 
-    const initChallenge = async () => {
-      try {
-        // If query returned data, use it
-        if (getTodayChallenge.data) {
-          setChallenge(getTodayChallenge.data as Challenge);
-          setIsCompleted(getTodayChallenge.data.isCompleted === 1);
-          return;
+    if (getTodayChallenge.isFetched && !getTodayChallenge.data && !challenge) {
+      console.log("[DailyChallenge] No challenge found, generating new one...");
+      generateChallengeMutation.mutate(
+        { deviceId },
+        {
+          onSuccess: (data) => {
+            console.log("[DailyChallenge] Generated challenge:", data);
+            setChallenge(data as Challenge);
+          },
+          onError: (error) => {
+            console.error("[DailyChallenge] Failed to generate challenge:", error);
+          },
         }
+      );
+    }
+  }, [deviceId, getTodayChallenge.isFetched, getTodayChallenge.data, challenge]);
 
-        // If query is done but no data, generate new challenge
-        if (getTodayChallenge.isFetched && !getTodayChallenge.data) {
-          const generated = await generateChallengeMutation.mutateAsync({ deviceId });
-          if (generated) {
-            setChallenge(generated as Challenge);
-          } else {
-            setError("Kunne ikke generere udfordring");
-          }
-        }
-      } catch (error) {
-        console.error("Failed to initialize challenge:", error);
-        setError("Fejl ved indlæsning af udfordring");
-      }
-    };
-
-    initChallenge();
-  }, [deviceId, isLoading, getTodayChallenge.data, getTodayChallenge.isFetched]);
-
-  // Monitor player progress and update challenge
+  // Update progress as player catches monsters
   useEffect(() => {
-    if (!challenge || isCompleted || challenge.isCompleted === 1) return;
+    if (!challenge || challenge.isCompleted === 1) return;
 
-    const updateProgress = async () => {
-      let newProgress = challenge.currentValue;
+    let newProgress = challenge.currentValue;
 
-      if (challenge.challengeType === "catch_count") {
-        // Count total catches today
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const catchesToday = player.collection.filter((m) => {
-          const catchDate = new Date(m.caughtAt || 0);
-          return catchDate >= today;
-        }).length;
-        newProgress = catchesToday;
-      } else if (challenge.challengeType === "find_trash_type") {
-        // Count catches of specific trash type today
-        const trashType = (challenge.challengeData as any).trashType;
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const typeCatches = player.collection.filter((m) => {
-          const catchDate = new Date(m.caughtAt || 0);
-          return catchDate >= today && m.type === trashType;
-        }).length;
-        newProgress = typeCatches;
+    if (challenge.challengeType === "catch_count") {
+      // Count total catches today
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const catchesToday = player.collection.filter((m) => {
+        const catchDate = new Date(m.caughtAt || 0);
+        return catchDate >= today;
+      }).length;
+      newProgress = catchesToday;
+    } else if (challenge.challengeType === "find_trash_type") {
+      // Count catches of specific trash type today
+      const trashType = (challenge.challengeData as any).trashType;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const typeCatches = player.collection.filter((m) => {
+        const catchDate = new Date(m.caughtAt || 0);
+        return catchDate >= today && m.type === trashType;
+      }).length;
+      newProgress = typeCatches;
+    }
+
+    // If progress changed, update it
+    if (newProgress !== challenge.currentValue) {
+      console.log(
+        `[DailyChallenge] Progress updated: ${newProgress}/${challenge.targetValue}`
+      );
+
+      // Check if completed
+      if (newProgress >= challenge.targetValue && challenge.isCompleted === 0) {
+        console.log("[DailyChallenge] Challenge completed!");
+        // Award bonus XP
+        const currentPlayer = loadGameState();
+        currentPlayer.xp += challenge.bonusXp;
+        saveGameState(currentPlayer);
+
+        // Mark as completed in DB
+        setChallenge({ ...challenge, isCompleted: 1, currentValue: newProgress });
+      } else {
+        // Just update progress
+        setChallenge({ ...challenge, currentValue: newProgress });
       }
-
-      // Update progress if changed
-      if (newProgress !== challenge.currentValue) {
-        const updated = await updateProgressMutation.mutateAsync({
-          challengeId: challenge.id,
-          currentValue: newProgress,
-        });
-
-        if (updated) {
-          setChallenge(updated as Challenge);
-
-          // Check if challenge is completed
-          if (newProgress >= challenge.targetValue && challenge.isCompleted === 0) {
-            const completed = await completeChallengeMutation.mutateAsync({
-              challengeId: challenge.id,
-            });
-
-            if (completed) {
-              setChallenge(completed as Challenge);
-              setIsCompleted(true);
-              // Award bonus XP by updating player profile
-              const currentPlayer = loadGameState();
-              currentPlayer.xp += challenge.bonusXp;
-              saveGameState(currentPlayer);
-            }
-          }
-        }
-      }
-    };
-
-    updateProgress();
-  }, [player.collection, challenge, isCompleted]);
-
-  if (isLoading) {
-    return (
-      <View
-        style={[
-          styles.container,
-          {
-            backgroundColor: colors.surface,
-            borderColor: colors.border,
-          },
-        ]}
-      >
-        <Text style={[styles.title, { color: colors.foreground }]}>🎯 Indlæser udfordring...</Text>
-      </View>
-    );
-  }
-
-  if (error) {
-    return (
-      <View
-        style={[
-          styles.container,
-          {
-            backgroundColor: colors.surface,
-            borderColor: colors.border,
-          },
-        ]}
-      >
-        <Text style={[styles.title, { color: colors.foreground }]}>🎯 Dagens Udfordring</Text>
-        <Text style={[styles.description, { color: colors.muted }]}>{error}</Text>
-      </View>
-    );
-  }
+    }
+  }, [player.collection, challenge]);
 
   if (!challenge) {
     return null;
