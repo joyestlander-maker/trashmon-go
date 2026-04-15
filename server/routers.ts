@@ -129,12 +129,12 @@ export const appRouter = router({
 
           // Generate a new random challenge
           const challenges = [
-            { type: "find_trash_type", trashType: "metal", title: "Find metal trash", description: "Find and catch a metal item", target: 1 },
-            { type: "find_trash_type", trashType: "plastic", title: "Find plastic trash", description: "Find and catch a plastic item", target: 1 },
-            { type: "find_trash_type", trashType: "paper", title: "Find paper trash", description: "Find and catch a paper item", target: 1 },
-            { type: "find_trash_type", trashType: "glass", title: "Find glass trash", description: "Find and catch a glass item", target: 1 },
-            { type: "catch_count", title: "Catch 3 monsters", description: "Catch 3 trash monsters today", target: 3 },
-            { type: "catch_count", title: "Catch 5 monsters", description: "Catch 5 trash monsters today", target: 5 },
+            { type: "find_trash_type", trashType: "metal", title: "Find metaldåser", description: "Find og fang en metaldåse", target: 1 },
+            { type: "find_trash_type", trashType: "plastic", title: "Find plastikflasker", description: "Find og fang en plastikflaske", target: 1 },
+            { type: "find_trash_type", trashType: "paper", title: "Find papir", description: "Find og fang papir", target: 1 },
+            { type: "find_trash_type", trashType: "glass", title: "Find glasflasker", description: "Find og fang en glasflaske", target: 1 },
+            { type: "catch_count", title: "Fang 3 monstre", description: "Fang 3 skraldmonstre i dag", target: 3 },
+            { type: "catch_count", title: "Fang 5 monstre", description: "Fang 5 skraldmonstre i dag", target: 5 },
           ];
 
           const randomChallenge = challenges[Math.floor(Math.random() * challenges.length)];

@@ -125,7 +125,20 @@ export function DailyChallengeCard() {
   }, [player.collection, challenge]);
 
   if (!challenge) {
-    return null;
+    return (
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          },
+        ]}
+      >
+        <Text style={[styles.title, { color: colors.foreground }]}>🎯 Dagens Udfordring</Text>
+        <Text style={[styles.description, { color: colors.muted }]}>Indlæser...</Text>
+      </View>
+    );
   }
 
   const progress = Math.min(challenge.currentValue / challenge.targetValue, 1);
