@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import { useGame, loadGameState, saveGameState } from "@/lib/game-store";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getDeviceId } from "@/lib/device-id";
 
 interface Challenge {
   id: number;
@@ -31,10 +31,11 @@ export function DailyChallengeCard() {
   const [deviceId, setDeviceId] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const getTodayChallenge = trpc.challenges.getTodayChallenge.useQuery(
     { deviceId },
-    { enabled: !!deviceId && !isCompleted }
+    { enabled: !!deviceId }
   );
 
   const generateChallengeMutation = trpc.challenges.generateDailyChallenge.useMutation();
@@ -43,41 +44,47 @@ export function DailyChallengeCard() {
 
   // Load device ID on mount
   useEffect(() => {
-    const loadDeviceId = async () => {
-      const stored = await AsyncStorage.getItem("deviceId");
-      if (stored) {
-        setDeviceId(stored);
-      }
+    try {
+      const id = getDeviceId();
+      setDeviceId(id);
+    } catch (err) {
+      console.error("Failed to get device ID:", err);
+      setError("Kunne ikke indlæse enhed");
+    } finally {
       setIsLoading(false);
-    };
-    loadDeviceId();
+    }
   }, []);
 
-  // Generate or fetch today's challenge
+  // Generate or fetch today's challenge when query returns data
   useEffect(() => {
     if (!deviceId || isLoading) return;
 
     const initChallenge = async () => {
       try {
-        // First try to get existing challenge
-        const existing = await getTodayChallenge.refetch();
-        if (existing.data) {
-          setChallenge(existing.data as Challenge);
-          setIsCompleted(existing.data.isCompleted === 1);
-        } else {
-          // Generate new challenge if none exists
+        // If query returned data, use it
+        if (getTodayChallenge.data) {
+          setChallenge(getTodayChallenge.data as Challenge);
+          setIsCompleted(getTodayChallenge.data.isCompleted === 1);
+          return;
+        }
+
+        // If query is done but no data, generate new challenge
+        if (getTodayChallenge.isFetched && !getTodayChallenge.data) {
           const generated = await generateChallengeMutation.mutateAsync({ deviceId });
           if (generated) {
             setChallenge(generated as Challenge);
+          } else {
+            setError("Kunne ikke generere udfordring");
           }
         }
       } catch (error) {
         console.error("Failed to initialize challenge:", error);
+        setError("Fejl ved indlæsning af udfordring");
       }
     };
 
     initChallenge();
-  }, [deviceId, isLoading]);
+  }, [deviceId, isLoading, getTodayChallenge.data, getTodayChallenge.isFetched]);
 
   // Monitor player progress and update challenge
   useEffect(() => {
@@ -139,7 +146,40 @@ export function DailyChallengeCard() {
     updateProgress();
   }, [player.collection, challenge, isCompleted]);
 
-  if (isLoading || !challenge) {
+  if (isLoading) {
+    return (
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          },
+        ]}
+      >
+        <Text style={[styles.title, { color: colors.foreground }]}>🎯 Indlæser udfordring...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          },
+        ]}
+      >
+        <Text style={[styles.title, { color: colors.foreground }]}>🎯 Dagens Udfordring</Text>
+        <Text style={[styles.description, { color: colors.muted }]}>{error}</Text>
+      </View>
+    );
+  }
+
+  if (!challenge) {
     return null;
   }
 
