@@ -205,6 +205,23 @@ export const appRouter = router({
       }),
   }),
 
+  // Statistics router for parent dashboard
+  stats: router({
+    getDeviceStats: publicProcedure
+      .input(z.object({
+        deviceId: z.string(),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const stats = await db.getDeviceStats(input.deviceId);
+          return stats;
+        } catch (error) {
+          console.error("Failed to get device stats:", error);
+          return null;
+        }
+      }),
+  }),
+
   // Trash detection router
   trash: router({
     detectType: publicProcedure

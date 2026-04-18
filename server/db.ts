@@ -1,4 +1,4 @@
-import { eq, desc, and, gte, lt } from "drizzle-orm";
+import { eq, desc, and, gte, lt, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, sessions, InsertSession, dailyChallenges, InsertDailyChallenge } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -297,6 +297,53 @@ export async function completeDailyChallenge(challengeId: number) {
     return result[0] || null;
   } catch (error) {
     console.error("[Database] Failed to complete challenge:", error);
+    return null;
+  }
+}
+
+export async function getDeviceStats(deviceId: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get device stats: database not available");
+    return null;
+  }
+
+  try {
+    // Get session stats
+    const sessionResults = await db
+      .select({
+        totalSessions: sql<number>`COUNT(*)`,
+        lastSession: sql<Date>`MAX(createdAt)`,
+        firstSession: sql<Date>`MIN(createdAt)`,
+      })
+      .from(sessions)
+      .where(eq(sessions.deviceId, deviceId));
+
+    // Get challenge stats
+    const challengeResults = await db
+      .select({
+        totalChallenges: sql<number>`COUNT(*)`,
+        completed: sql<number>`SUM(CASE WHEN isCompleted = 1 THEN 1 ELSE 0 END)`,
+        bonusXp: sql<number>`SUM(CASE WHEN isCompleted = 1 THEN bonusXp ELSE 0 END)`,
+      })
+      .from(dailyChallenges)
+      .where(eq(dailyChallenges.deviceId, deviceId));
+
+    return {
+      sessions: sessionResults[0] || {
+        totalSessions: 0,
+        totalXp: 0,
+        lastSession: null,
+        firstSession: null,
+      },
+      challenges: challengeResults[0] || {
+        totalChallenges: 0,
+        completed: 0,
+        bonusXp: 0,
+      },
+    };
+  } catch (error) {
+    console.error("[Database] Failed to get device stats:", error);
     return null;
   }
 }

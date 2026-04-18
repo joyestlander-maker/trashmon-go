@@ -95,6 +95,7 @@ export default function RootLayout() {
               <Stack.Screen name="monster-reveal" options={{ presentation: "fullScreenModal" }} />
               <Stack.Screen name="monster-detail" options={{ presentation: "modal" }} />
               <Stack.Screen name="analytics" />
+              <Stack.Screen name="dashboard" />
               <Stack.Screen name="oauth/callback" />
             </Stack>
             <StatusBar style="auto" />
