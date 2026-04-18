@@ -330,7 +330,10 @@ export async function getDeviceStats(deviceId: string) {
       .where(eq(dailyChallenges.deviceId, deviceId));
 
     return {
-      sessions: sessionResults[0] || {
+      sessions: sessionResults[0] ? {
+        ...sessionResults[0],
+        totalXp: 0,
+      } : {
         totalSessions: 0,
         totalXp: 0,
         lastSession: null,
