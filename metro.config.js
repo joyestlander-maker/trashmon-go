@@ -1,7 +1,10 @@
 const { getDefaultConfig } = require("expo/metro-config");
 const { withNativeWind } = require("nativewind/metro");
+const path = require("path");
 
-const config = getDefaultConfig(process.cwd());
+// Use path.resolve to properly handle Windows paths
+const projectRoot = path.resolve(__dirname);
+const config = getDefaultConfig(projectRoot);
 
 module.exports = withNativeWind(config, {
   input: "./global.css",
