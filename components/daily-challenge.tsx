@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { useState, useEffect, useRef } from "react";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import { useGame, loadGameState, saveGameState } from "@/lib/game-store";
@@ -44,6 +44,7 @@ export function DailyChallengeCard() {
   );
 
   const generateChallengeMutation = trpc.challenges.generateDailyChallenge.useMutation();
+  const completeChallengeMutation = trpc.challenges.completeChallenge.useMutation();
 
   // When query returns data, set it
   useEffect(() => {
@@ -117,6 +118,19 @@ export function DailyChallengeCard() {
 
         // Mark as completed in DB
         setChallenge({ ...challenge, isCompleted: 1, currentValue: newProgress });
+        
+        // Call API to save completion to database
+        completeChallengeMutation.mutate(
+          { challengeId: challenge.id },
+          {
+            onSuccess: (data) => {
+              console.log("[DailyChallenge] Challenge marked as completed in DB:", data);
+            },
+            onError: (error) => {
+              console.error("[DailyChallenge] Failed to mark challenge as completed:", error);
+            },
+          }
+        );
       } else {
         // Just update progress
         setChallenge({ ...challenge, currentValue: newProgress });

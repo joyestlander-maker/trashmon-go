@@ -1,4 +1,4 @@
-import { View, Text, Pressable, StyleSheet, Animated, ActivityIndicator } from "react-native";
+import { View, Text, Pressable, StyleSheet, Animated, ActivityIndicator, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { useState, useRef, useEffect } from "react";
 import { Image } from "expo-image";
@@ -24,8 +24,42 @@ export default function ScanScreen() {
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [detection, setDetection] = useState<DetectionResult | null>(null);
   const scanLineAnim = useRef(new Animated.Value(0)).current;
+  const audioRef1 = useRef<HTMLAudioElement | null>(null);
+  const audioRef2 = useRef<HTMLAudioElement | null>(null);
+  const soundIndexRef = useRef(0);
 
   const detectTrashMutation = trpc.trash.detectType.useMutation();
+
+  // Initialize audio on mount (web only)
+  useEffect(() => {
+    if (Platform.OS === "web") {
+      audioRef1.current = new Audio(require("@/assets/sounds/Stemme260422_182838.m4a"));
+      audioRef2.current = new Audio(require("@/assets/sounds/Stemme260422_182856.m4a"));
+      audioRef1.current.preload = "auto";
+      audioRef2.current.preload = "auto";
+    }
+  }, []);
+
+  // Play random scan sound
+  const playScanSound = async () => {
+    try {
+      if (Platform.OS === "web") {
+        const audios = [audioRef1.current, audioRef2.current];
+        const currentIndex = soundIndexRef.current;
+        const audio = audios[currentIndex];
+        soundIndexRef.current = (currentIndex + 1) % audios.length;
+
+        if (audio) {
+          audio.currentTime = 0;
+          audio.play().catch((error) => {
+            console.warn("Failed to play audio:", error);
+          });
+        }
+      }
+    } catch (error) {
+      console.warn("Failed to play scan sound:", error);
+    }
+  };
 
   // Scanner animation during analysis
   useEffect(() => {
@@ -101,6 +135,8 @@ export default function ScanScreen() {
             confidence: detectResult.confidence,
           });
           setScanState("detected");
+          // Play scan sound
+          playScanSound();
         } else {
           setDetection(null);
           setScanState("idle");
