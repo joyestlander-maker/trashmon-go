@@ -9,19 +9,49 @@ import * as Haptics from "expo-haptics";
 import { useAudioPlayer } from "expo-audio";
 import { Platform } from "react-native";
 
+/**
+ * Audio controls for the welcome message.
+ *
+ * IMPORTANT: `useAudioPlayer` touches the browser-only `Audio` constructor,
+ * which does not exist in the Node server-rendering environment. This hook
+ * must therefore only run inside this child component, which is mounted
+ * exclusively after `WelcomeScreen` has mounted in the browser. Do NOT move
+ * `useAudioPlayer(...)` back to the top level of `WelcomeScreen`.
+ */
+function WelcomeAudioControls() {
+  const audioPlayer = useAudioPlayer(require("@/assets/audio/welcome.mp3"));
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const handlePlayAudio = () => {
+    if (isPlaying) {
+      audioPlayer.pause();
+      setIsPlaying(false);
+    } else {
+      audioPlayer.play();
+      setIsPlaying(true);
+    }
+  };
+
+  return (
+    <Pressable onPress={handlePlayAudio} hitSlop={8}>
+      <Text style={{ fontSize: 20 }}>{isPlaying ? "⏸️" : "🔊"}</Text>
+    </Pressable>
+  );
+}
+
 export default function WelcomeScreen() {
   const router = useRouter();
   const colors = useColors();
   const { player: gamePlayer } = useGame();
   const scaleAnim = useRef(new Animated.Value(0.8)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
-  const audioPlayer = useAudioPlayer(require("@/assets/audio/welcome.mp3"));
-  const [isPlaying, setIsPlaying] = useState(false);
-
-  const welcomeText = "Velkommen, TrashMon Trainer! Verden er fuld af skrald, men det er ikke nødvendigvis noget dårligt. Den er også fuld af magiske monstre, der venter på at blive fanget. Din mission? Scan de stykker skrald, som du finder i naturen, fang TrashMons og hjælp med at gøre planeten renere.";
+  // Audio initialization is deferred until the component has mounted in the
+  // browser (see WelcomeAudioControls above).
+  const [isMounted, setIsMounted] = useState(false);
 
   // Entrance animation
   useEffect(() => {
+    setIsMounted(true);
     Animated.parallel([
       Animated.timing(scaleAnim, {
         toValue: 1,
@@ -42,23 +72,6 @@ export default function WelcomeScreen() {
     }
     router.replace("/(tabs)");
   };
-
-  const handlePlayAudio = () => {
-    if (isPlaying) {
-      audioPlayer.pause();
-      setIsPlaying(false);
-    } else {
-      audioPlayer.play();
-      setIsPlaying(true);
-    }
-  };
-
-  // Track playing state manually
-  const handlePlayPress = () => {
-    handlePlayAudio();
-  };
-
-
 
   return (
     <ScreenContainer edges={["top", "bottom", "left", "right"]} className="flex-1">
@@ -92,15 +105,14 @@ export default function WelcomeScreen() {
           </Text>
 
           {/* Welcome Message */}
-          <Pressable
-            onPress={handlePlayAudio}
+          <View
             style={[styles.messageCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <Text style={[styles.messageTitle, { color: colors.foreground }]}>
                 Velkommen, TrashMon Trainer! 🎮
               </Text>
-              <Text style={{ fontSize: 20 }}>{isPlaying ? '⏸️' : '🔊'}</Text>
+              {isMounted ? <WelcomeAudioControls /> : null}
             </View>
             <Text style={[styles.messageText, { color: colors.foreground }]}>
               Verden er fuld af skrald, men det er ikke nødvendigvis noget dårligt. Den er også fuld af magiske monstre, der venter på at blive fanget.
@@ -108,7 +120,7 @@ export default function WelcomeScreen() {
             <Text style={[styles.messageText, { color: colors.foreground }]}>
               Din mission? Scan de stykker skrald, som du finder i naturen, fang TrashMons og hjælp med at gøre planeten renere. 🌍♻️
             </Text>
-          </Pressable>
+          </View>
 
           {/* Features */}
           <View style={styles.featuresContainer}>
